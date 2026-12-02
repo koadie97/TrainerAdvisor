@@ -4,7 +4,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor v0.4.2](https://github.com/koadie97/traineradvisor/raw/main/download/TrainerAdvisor-0.4.2.zip)** (zip file)
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.5.1)
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
