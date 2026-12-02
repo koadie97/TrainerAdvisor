@@ -367,3 +367,7 @@ end
 function ns.Hide()
     panel:Hide()
 end
+
+function ns.IsShown()
+    return panel:IsShown()
+end

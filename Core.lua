@@ -148,17 +148,57 @@ end
 
 -- Trainer scan -----------------------------------------------------------
 
--- True only at a class trainer. Hunters also visit a pet trainer, and
--- profession trainers use the same window; both are ignored.
+-- The trainer NPC's title, e.g. "<Hunter Trainer>" or "<Pet Trainer>", read
+-- the same way the game's own tooltip does. Returns nil if it can't be read.
+local function TrainerTitle()
+    if not (C_TooltipInfo and C_TooltipInfo.GetUnit) then return nil end
+    local ok, data = pcall(C_TooltipInfo.GetUnit, "npc")
+    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+    for i = 2, math.min(#data.lines, 4) do
+        local text = data.lines[i] and data.lines[i].leftText
+        if type(text) == "string" and (not canaccessvalue or canaccessvalue(text)) then
+            local title = text:match("^<(.+)>$")
+            if title then return title end
+        end
+    end
+    return nil
+end
+ns.TrainerTitle = TrainerTitle
+
+-- Does the title name the player's class? Checks the localized class name,
+-- including male and female forms where the language has both.
+local function TitleMatchesClass(title)
+    local lowerTitle = title:lower()
+    local names = {}
+    local localized, token = UnitClass("player")
+    if localized then names[#names + 1] = localized end
+    for _, list in ipairs({ LOCALIZED_CLASS_NAMES_MALE, LOCALIZED_CLASS_NAMES_FEMALE }) do
+        if type(list) == "table" and token and list[token] then names[#names + 1] = list[token] end
+    end
+    for _, n in ipairs(names) do
+        if lowerTitle:find(n:lower(), 1, true) then return true end
+    end
+    return false
+end
+
+-- True only at your own class trainer. Hunters' pet trainer NPCs, weapon
+-- masters and profession trainers all use the same window, so they are
+-- ruled out by trainer type, by having no spells, or by their title.
 local function IsClassTrainer()
     if C_Trainer and C_Trainer.GetTrainerType and Enum and Enum.TrainerType then
         local ok, t = pcall(C_Trainer.GetTrainerType)
-        if ok and t ~= nil then return t == Enum.TrainerType.General end
+        if ok and t ~= nil and t ~= Enum.TrainerType.General then return false end
     end
     if IsTradeskillTrainer then
         local ok, result = pcall(IsTradeskillTrainer)
         if ok and result then return false end
     end
+    if GetNumTrainerServices then
+        local ok, n = pcall(GetNumTrainerServices)
+        if ok and n == 0 then return false end
+    end
+    local title = TrainerTitle()
+    if title and not TitleMatchesClass(title) then return false end
     return true
 end
 ns.IsClassTrainer = IsClassTrainer
@@ -396,6 +436,9 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         if self.learning then
             if self.timeoutTimer then self.timeoutTimer:Cancel() self.timeoutTimer = nil end
             C_Timer.After(0.2, ns.LearnNext)
+        elseif ns.IsShown and not ns.IsShown() then
+            -- The spell list can arrive after the window opens.
+            if TrainerAdvisorCharDB.enabled and IsClassTrainer() and ns.Show then ns.Show() end
         elseif ns.Refresh then
             ns.Refresh()
         end
