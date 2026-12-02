@@ -191,6 +191,21 @@ local learnBtn = CreateFrame("Button", "TrainerAdvisorLearnButton", panel, "UIPa
 learnBtn:SetHeight(24)
 learnBtn:SetScript("OnClick", function() ns.ConfirmLearn() end)
 
+-- Confirmation area, shown in place of the Learn button.
+local confirmText = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+confirmText:SetJustifyH("LEFT")
+confirmText:SetWordWrap(true)
+
+local yesBtn = CreateFrame("Button", "TrainerAdvisorConfirmLearn", panel, "UIPanelButtonTemplate")
+yesBtn:SetHeight(24)
+yesBtn:SetText("Learn")
+yesBtn:SetScript("OnClick", function() ns.AcceptConfirm() end)
+
+local noBtn = CreateFrame("Button", "TrainerAdvisorConfirmCancel", panel, "UIPanelButtonTemplate")
+noBtn:SetHeight(24)
+noBtn:SetText(CANCEL or "Cancel")
+noBtn:SetScript("OnClick", function() ns.CancelConfirm() end)
+
 -- Placement --------------------------------------------------------------
 
 local function Place()
@@ -291,18 +306,41 @@ function ns.Refresh()
     goldValue:SetText(ns.FormatMoney(money))
     y = y - 24
 
-    learnBtn:ClearAllPoints()
-    learnBtn:SetPoint("TOPLEFT", 10, y)
-    learnBtn:SetPoint("TOPRIGHT", -10, y)
-    if ns.TA.learning then
-        learnBtn:SetText("Learning...")
-    elseif trainCount > 0 then
-        learnBtn:SetText(("Learn recommended (%d)"):format(trainCount))
+    local text = ns.TA.confirming and ns.ConfirmText(list, money)
+    if ns.TA.confirming and not text then ns.TA.confirming = nil end
+
+    if text then
+        learnBtn:Hide()
+        confirmText:ClearAllPoints()
+        confirmText:SetPoint("TOPLEFT", 12, y)
+        confirmText:SetWidth(WIDTH - 24)
+        confirmText:SetText(text)
+        confirmText:Show()
+        y = y - math.ceil(confirmText:GetStringHeight() or 28) - 10
+        yesBtn:ClearAllPoints()
+        yesBtn:SetPoint("TOPLEFT", 10, y)
+        yesBtn:SetPoint("TOPRIGHT", panel, "TOP", -3, y)
+        noBtn:ClearAllPoints()
+        noBtn:SetPoint("TOPLEFT", panel, "TOP", 3, y)
+        noBtn:SetPoint("TOPRIGHT", -10, y)
+        yesBtn:Show(); noBtn:Show()
+        y = y - 34
     else
-        learnBtn:SetText("Learn recommended")
+        confirmText:Hide(); yesBtn:Hide(); noBtn:Hide()
+        learnBtn:ClearAllPoints()
+        learnBtn:SetPoint("TOPLEFT", 10, y)
+        learnBtn:SetPoint("TOPRIGHT", -10, y)
+        if ns.TA.learning then
+            learnBtn:SetText("Learning...")
+        elseif trainCount > 0 then
+            learnBtn:SetText(("Learn recommended (%d)"):format(trainCount))
+        else
+            learnBtn:SetText("Learn recommended")
+        end
+        learnBtn:SetEnabled(trainCount > 0 and not ns.TA.learning)
+        learnBtn:Show()
+        y = y - 34
     end
-    learnBtn:SetEnabled(trainCount > 0 and not ns.TA.learning)
-    y = y - 34
 
     panel:SetHeight(-y)
 end

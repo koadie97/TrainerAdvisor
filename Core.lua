@@ -282,21 +282,10 @@ function ns.LearnRecommended()
     ns.LearnNext()
 end
 
--- Confirmation popup -----------------------------------------------------
--- Uses WoW's own popup, the same system Blizzard's trainer uses to confirm
--- buying a profession.
-
-StaticPopupDialogs = StaticPopupDialogs or {}
-StaticPopupDialogs["TRAINERADVISOR_CONFIRM"] = {
-    text = "%s",
-    button1 = "Learn",
-    button2 = CANCEL or "Cancel",
-    OnAccept = function() ns.LearnRecommended() end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
-}
+-- Confirmation -----------------------------------------------------------
+-- Shown inside our own panel. Blizzard's StaticPopup is not used: adding a
+-- dialog to it from an addon taints Blizzard's popup system on Forever, and
+-- pressing Escape then gets blocked.
 
 -- How many Train spells your gold covers, buying in the same order and
 -- skipping the same way as the learn queue.
@@ -336,11 +325,19 @@ function ns.ConfirmLearn()
     local text, problem = ns.ConfirmText(ns.Scan(), GetMoney())
     if problem then return Print(problem) end
     if not text then return end
-    if StaticPopup_Show then
-        StaticPopup_Show("TRAINERADVISOR_CONFIRM", text)
-    else
-        ns.LearnRecommended()
-    end
+    TA.confirming = true
+    if ns.Refresh then ns.Refresh() end
+end
+
+function ns.CancelConfirm()
+    TA.confirming = nil
+    if ns.Refresh then ns.Refresh() end
+end
+
+function ns.AcceptConfirm()
+    TA.confirming = nil
+    ns.LearnRecommended()
+    if ns.Refresh then ns.Refresh() end
 end
 
 -- Money ------------------------------------------------------------------
@@ -393,7 +390,7 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         or (event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and IsTrainerInteraction(arg1)) then
         self.trainerOpen = false
         self.learning = false
-        if StaticPopup_Hide then StaticPopup_Hide("TRAINERADVISOR_CONFIRM") end
+        self.confirming = nil
         if ns.Hide then ns.Hide() end
     elseif event == "TRAINER_UPDATE" then
         if self.learning then
