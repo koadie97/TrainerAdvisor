@@ -1,5 +1,7 @@
 # Trainer Advisor
 
+![Trainer Advisor panel next to the class trainer](images/banner.png)
+
 A World of Warcraft: Forever addon that sits next to your class trainer and marks each spell **Train** or **Skip**, based on Method.gg's recommended leveling spells. It adds up the cost and buys every Train spell in one click.
 
 ## Download
@@ -18,6 +20,9 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 4. Start WoW. On the character screen, click **AddOns** and make sure Trainer Advisor is ticked.
 
 ## Use
+
+<img src="images/panel.png" alt="The Trainer Advisor panel" width="351" align="right">
+
 
 - Talk to your class trainer. The panel opens beside the trainer window.
 - Click a Train or Skip tag to flip it. Your choice is saved for that character.
