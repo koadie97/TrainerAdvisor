@@ -183,6 +183,10 @@ local saveLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall
 saveLabel:SetText("Saved by skipping")
 local saveValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
+local goldLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+goldLabel:SetText("Your gold")
+local goldValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+
 local learnBtn = CreateFrame("Button", "TrainerAdvisorLearnButton", panel, "UIPanelButtonTemplate")
 learnBtn:SetHeight(24)
 learnBtn:SetScript("OnClick", function() ns.ConfirmLearn() end)
@@ -271,10 +275,20 @@ function ns.Refresh()
     costLabel:ClearAllPoints(); costLabel:SetPoint("TOPLEFT", 12, y)
     costValue:ClearAllPoints(); costValue:SetPoint("TOPRIGHT", -12, y)
     costValue:SetText(ns.FormatMoney(trainCost))
+    local money = GetMoney()
+    if trainCost > money then
+        costValue:SetTextColor(1, 0.3, 0.3)
+    else
+        costValue:SetTextColor(1, 1, 1)
+    end
     y = y - 16
     saveLabel:ClearAllPoints(); saveLabel:SetPoint("TOPLEFT", 12, y)
     saveValue:ClearAllPoints(); saveValue:SetPoint("TOPRIGHT", -12, y)
     saveValue:SetText(skipCost > 0 and ns.FormatMoney(skipCost) or "Nothing to skip")
+    y = y - 16
+    goldLabel:ClearAllPoints(); goldLabel:SetPoint("TOPLEFT", 12, y)
+    goldValue:ClearAllPoints(); goldValue:SetPoint("TOPRIGHT", -12, y)
+    goldValue:SetText(ns.FormatMoney(money))
     y = y - 24
 
     learnBtn:ClearAllPoints()

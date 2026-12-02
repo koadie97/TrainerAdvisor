@@ -288,7 +288,7 @@ end
 
 StaticPopupDialogs = StaticPopupDialogs or {}
 StaticPopupDialogs["TRAINERADVISOR_CONFIRM"] = {
-    text = "Learn %s for %s?",
+    text = "%s",
     button1 = "Learn",
     button2 = CANCEL or "Cancel",
     OnAccept = function() ns.LearnRecommended() end,
@@ -298,13 +298,46 @@ StaticPopupDialogs["TRAINERADVISOR_CONFIRM"] = {
     preferredIndex = 3,
 }
 
+-- How many Train spells your gold covers, buying in the same order and
+-- skipping the same way as the learn queue.
+function ns.Affordable(list, money)
+    local n, spent = 0, 0
+    for _, s in ipairs(list) do
+        if s.decision == "train" and spent + s.cost <= money then
+            n = n + 1
+            spent = spent + s.cost
+        end
+    end
+    return n, spent
+end
+
+local function Spells(n)
+    return n == 1 and "1 spell" or (n .. " spells")
+end
+
+function ns.ConfirmText(list, money)
+    local cost, _, count = ns.Totals(list)
+    if count == 0 then return nil end
+    local text = ("Learn %s for %s?"):format(Spells(count), ns.FormatMoney(cost))
+    if cost > money then
+        local n, spent = ns.Affordable(list, money)
+        if n == 0 then
+            return nil, ("You can't afford any of these yet. They cost %s and you have %s.")
+                :format(ns.FormatMoney(cost), ns.FormatMoney(money))
+        end
+        text = text .. ("\n\nYou have %s, so only %s can be bought (%s).")
+            :format(ns.FormatMoney(money), n == 1 and "1 of them" or (n .. " of them"), ns.FormatMoney(spent))
+    end
+    return text
+end
+
 function ns.ConfirmLearn()
     if TA.learning then return end
-    local cost, _, count = ns.Totals(ns.Scan())
-    if count == 0 then return end
-    local what = count == 1 and "1 spell" or (count .. " spells")
+    local text, problem = ns.ConfirmText(ns.Scan(), GetMoney())
+    if problem then return Print(problem) end
+    if not text then return end
     if StaticPopup_Show then
-        StaticPopup_Show("TRAINERADVISOR_CONFIRM", what, ns.FormatMoney(cost))
+        StaticPopup_Show("TRAINERADVISOR_CONFIRM", text)
     else
         ns.LearnRecommended()
     end

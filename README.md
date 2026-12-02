@@ -21,7 +21,8 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 
 - Talk to your class trainer. The panel opens beside the trainer window.
 - Click a Train or Skip tag to flip it. Your choice is saved for that character.
-- Click **Learn recommended** to buy every spell marked Train. A popup asks you to confirm the number of spells and the cost first.
+- Click **Learn recommended** to buy every spell marked Train. A popup asks you to confirm the number of spells and the cost first, and warns you if your gold won't cover all of them.
+- The panel shows your gold under the costs. The recommended cost turns red if you're short.
 - Click the Spec line to choose a spec's list, or to follow your talents again.
 - Drag the panel's title to move it.
 
