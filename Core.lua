@@ -282,6 +282,34 @@ function ns.LearnRecommended()
     ns.LearnNext()
 end
 
+-- Confirmation popup -----------------------------------------------------
+-- Uses WoW's own popup, the same system Blizzard's trainer uses to confirm
+-- buying a profession.
+
+StaticPopupDialogs = StaticPopupDialogs or {}
+StaticPopupDialogs["TRAINERADVISOR_CONFIRM"] = {
+    text = "Learn %s for %s?",
+    button1 = "Learn",
+    button2 = CANCEL or "Cancel",
+    OnAccept = function() ns.LearnRecommended() end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+function ns.ConfirmLearn()
+    if TA.learning then return end
+    local cost, _, count = ns.Totals(ns.Scan())
+    if count == 0 then return end
+    local what = count == 1 and "1 spell" or (count .. " spells")
+    if StaticPopup_Show then
+        StaticPopup_Show("TRAINERADVISOR_CONFIRM", what, ns.FormatMoney(cost))
+    else
+        ns.LearnRecommended()
+    end
+end
+
 -- Money ------------------------------------------------------------------
 
 function ns.FormatMoney(copper)
@@ -332,6 +360,7 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         or (event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and IsTrainerInteraction(arg1)) then
         self.trainerOpen = false
         self.learning = false
+        if StaticPopup_Hide then StaticPopup_Hide("TRAINERADVISOR_CONFIRM") end
         if ns.Hide then ns.Hide() end
     elseif event == "TRAINER_UPDATE" then
         if self.learning then

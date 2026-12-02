@@ -185,7 +185,7 @@ local saveValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall
 
 local learnBtn = CreateFrame("Button", "TrainerAdvisorLearnButton", panel, "UIPanelButtonTemplate")
 learnBtn:SetHeight(24)
-learnBtn:SetScript("OnClick", function() ns.LearnRecommended() end)
+learnBtn:SetScript("OnClick", function() ns.ConfirmLearn() end)
 
 -- Placement --------------------------------------------------------------
 
