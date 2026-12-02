@@ -439,6 +439,11 @@ SlashCmdList.TRAINERADVISOR = function(msg)
     elseif cmd == "unpin" or cmd == "attach" then
         c.position = nil
         Print("Panel attached to the trainer window again.")
+    elseif cmd == "minimap" then
+        local m = TrainerAdvisorDB.minimap
+        local hidden = m and m.hide
+        if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(hidden and true or false) end
+        Print(hidden and "Minimap button shown." or "Minimap button hidden. Type /ta minimap to show it again.")
     elseif cmd == "off" then
         c.enabled = false
         if ns.Hide then ns.Hide() end
@@ -453,6 +458,7 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         Print("/ta reset - undo every tag you flipped")
         Print("/ta attach - move the panel back next to the trainer")
         Print("/ta on or /ta off - show or hide the panel")
+        Print("/ta minimap - show or hide the minimap button")
         Print("Click a Train or Skip tag to flip it. Drag the panel's title to move it.")
     end
     if ns.Refresh then ns.Refresh() end

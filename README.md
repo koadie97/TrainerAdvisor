@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.5.2)
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.6.0)
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -16,7 +16,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 2. Unzip the file into your Forever AddOns folder, so you end up with a `TrainerAdvisor` folder there:
    - Windows: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
    - Mac: `Applications/World of Warcraft/_forever_/Interface/AddOns/`
-3. Inside the `TrainerAdvisor` folder you should see `TrainerAdvisor.toc`, `Data.lua`, `Core.lua` and `UI.lua`. If you see a `TrainerAdvisor` folder inside another one, move the inner one up a level.
+3. Inside the `TrainerAdvisor` folder you should see `TrainerAdvisor.toc`, `Data.lua`, `Core.lua`, `UI.lua` and `Minimap.lua`. If you see a `TrainerAdvisor` folder inside another one, move the inner one up a level.
 4. Start WoW. On the character screen, click **AddOns** and make sure Trainer Advisor is ticked.
 
 ## Use
@@ -25,11 +25,12 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 
 
 - Talk to your class trainer. The panel opens beside the trainer window.
-- Click a Train or Skip tag to flip it. Your choice is saved for that character.
+- Click a spell's row (or its Train/Skip tag) to flip it. Your choice is saved for that character. Train spells are listed first.
 - Click **Learn recommended** to buy every spell marked Train. The panel asks you to confirm the number of spells and the cost first, and warns you if your gold won't cover all of them.
 - The panel shows your gold under the costs. The recommended cost turns red if you're short.
 - Click the Spec line to choose a spec's list, or to follow your talents again.
 - Drag the panel's title to move it.
+- Click the **minimap button** (a book icon) for settings: turn the panel on or off, choose a spec's list, undo flipped tags, or move the panel back. Drag it to move it around the minimap.
 
 | Command | What it does |
 | --- | --- |
@@ -39,6 +40,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 | `/ta reset` | Undo every tag you flipped |
 | `/ta attach` | Move the panel back next to the trainer |
 | `/ta off`, `/ta on` | Hide or show the panel |
+| `/ta minimap` | Show or hide the minimap button |
 
 ## Classes
 

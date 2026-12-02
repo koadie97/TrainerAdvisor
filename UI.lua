@@ -119,6 +119,14 @@ local function GetRow(i)
     r:EnableMouse(true)
     r:SetScript("OnEnter", RowOnEnter)
     r:SetScript("OnLeave", GameTooltip_Hide)
+    r:SetScript("OnMouseUp", function(self, mouseButton)
+        if mouseButton == "LeftButton" and self.tag and self.tag.spellName then
+            RowTagOnClick(self.tag)
+        end
+    end)
+    r.hl = r:CreateTexture(nil, "HIGHLIGHT")
+    r.hl:SetAllPoints()
+    r.hl:SetColorTexture(1, 1, 1, 0.05)
 
     r.line = r:CreateTexture(nil, "BACKGROUND")
     r.line:SetPoint("TOPLEFT")
@@ -143,10 +151,11 @@ local function GetRow(i)
     end
     r.tag.text = r.tag:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     r.tag.text:SetPoint("CENTER")
+    r.tag:RegisterForClicks("LeftButtonUp")
     r.tag:SetScript("OnClick", RowTagOnClick)
     r.tag:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Click to switch between Train and Skip")
+        GameTooltip:SetText("Click the row or this tag to switch between Train and Skip")
         if self.reason then GameTooltip:AddLine(self.reason, 1, 1, 1) end
         GameTooltip:Show()
     end)
@@ -238,11 +247,15 @@ function ns.Refresh()
     end
 
     local list = ns.Scan()
-    local shown = math.min(#list, MAX_ROWS)
+    -- Show Train spells first so the ones you'll buy are always visible.
+    local display = {}
+    for _, sp in ipairs(list) do if sp.decision == "train" then display[#display + 1] = sp end end
+    for _, sp in ipairs(list) do if sp.decision ~= "train" then display[#display + 1] = sp end end
+    local shown = math.min(#display, MAX_ROWS)
     local y = -58
 
     for i = 1, shown do
-        local s = list[i]
+        local s = display[i]
         local r = GetRow(i)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y)

@@ -1,4 +1,4 @@
-TRAINER ADVISOR  v0.5.2  (WoW Forever)
+TRAINER ADVISOR  v0.6.0  (WoW Forever)
 =======================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,
@@ -21,13 +21,18 @@ INSTALL
 USE
 ---
 - Talk to your class trainer. The panel opens beside the trainer window.
-- Click a Train or Skip tag to flip it. Your choice is saved for that character.
+- Click a spell's row (or its Train/Skip tag) to flip it. Your choice is
+  saved for that character. Train spells are listed first.
 - Click "Learn recommended" to buy every spell marked Train. The panel asks
   you to confirm the number of spells and the cost first, and warns you if
   your gold won't cover all of them. The panel shows your gold too, and the
   cost turns red if you're short.
 - Click the Spec line to choose a spec's list, or to follow your talents again.
 - Drag the panel's title to move it. /ta attach snaps it back.
+
+- Click the minimap button (a book icon) for settings: turn the panel on or
+  off, choose a spec's list, undo flipped tags, or move the panel back.
+  Drag the button to move it around the minimap.
 
 Commands:
   /ta              show the list of commands
@@ -37,6 +42,7 @@ Commands:
   /ta reset        undo every tag you flipped
   /ta attach       move the panel back next to the trainer
   /ta off, /ta on  hide or show the panel
+  /ta minimap      show or hide the minimap button
 
 WORKS WITH OTHER UI ADDONS
 --------------------------
