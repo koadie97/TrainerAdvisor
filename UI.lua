@@ -274,7 +274,7 @@ function ns.Refresh()
     y = y - 16
     saveLabel:ClearAllPoints(); saveLabel:SetPoint("TOPLEFT", 12, y)
     saveValue:ClearAllPoints(); saveValue:SetPoint("TOPRIGHT", -12, y)
-    saveValue:SetText(ns.FormatMoney(skipCost))
+    saveValue:SetText(skipCost > 0 and ns.FormatMoney(skipCost) or "Nothing to skip")
     y = y - 24
 
     learnBtn:ClearAllPoints()
