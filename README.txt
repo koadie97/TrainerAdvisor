@@ -1,0 +1,62 @@
+TRAINER ADVISOR  v0.4.2  (WoW Forever)
+=======================================
+
+Shows a panel next to your class trainer that marks each spell Train or Skip,
+based on Method.gg's recommended leveling spells. It adds up the cost and buys
+every spell marked Train in one click.
+
+INSTALL
+-------
+1. Close WoW.
+2. Unzip so the folder ends up here (the folder name must stay "TrainerAdvisor"):
+     Windows: C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
+     Mac:     Applications/World of Warcraft/_forever_/Interface/AddOns/
+   Inside the TrainerAdvisor folder you should see TrainerAdvisor.toc,
+   Data.lua, Core.lua and UI.lua.
+   If you see TrainerAdvisor\TrainerAdvisor\..., move the inner folder up one level.
+3. Start WoW. On the character screen, click AddOns and make sure
+   Trainer Advisor is ticked. If it says "Out of date", tick
+   "Load out of date AddOns" and mention it when you report back.
+
+USE
+---
+- Talk to your class trainer. The panel opens beside the trainer window.
+- Click a Train or Skip tag to flip it. Your choice is saved for that character.
+- Click "Learn recommended" to buy every spell marked Train.
+- Click the Spec line to choose a spec's list, or to follow your talents again.
+- Drag the panel's title to move it. /ta attach snaps it back.
+
+Commands:
+  /ta              show the list of commands
+  /ta spec mm      use one spec's list: bm, mm or sv (hunter),
+                   holy, prot or ret (paladin)
+  /ta spec auto    follow your talents again
+  /ta reset        undo every tag you flipped
+  /ta attach       move the panel back next to the trainer
+  /ta off, /ta on  hide or show the panel
+
+WORKS WITH OTHER UI ADDONS
+--------------------------
+Trainer Advisor never changes, moves or hides Blizzard's trainer window.
+It reads the trainer through the game's API and draws its own small panel,
+so it works alongside EllesmereUI, ElvUI or any other UI addon. It uses the
+game's font objects, so UI suites that replace fonts restyle it too.
+
+PLEASE TEST AND REPORT BACK
+---------------------------
+Turn on error messages first by typing:  /console scriptErrors 1
+(or install BugSack and BugGrabber, which collect errors for you)
+
+1. Does the panel open next to the trainer, with EllesmereUI on?
+2. Are the spell names, ranks and costs right?
+3. Does "Learn recommended" buy the Train spells and skip the Skip ones?
+4. Does flipping a tag stick after /reload?
+5. Does the panel stay hidden at profession trainers and the pet trainer?
+6. Does the Spec line match the talent tree you put points in?
+7. Copy any red error text and send it back with your answers.
+
+The Train and Skip picks follow Method.gg's Recommended Leveling Spells
+for Hunter and Paladin. A few spec exceptions keep your own spec's key
+spells on Train: Survival's melee attacks, Marksmanship's Sniper Shot and
+Trueshot Aura, Holy's Holy Shock and Protection's Holy Shield.
+Other classes see every spell as Train until lists are added.

@@ -1,0 +1,400 @@
+-- Trainer Advisor: logic, events and the learn queue.
+-- Compatibility: this addon never hooks, moves, hides or reskins Blizzard's
+-- trainer frame. It reads the trainer through the game API, so it keeps
+-- working with EllesmereUI, ElvUI or any addon that restyles the trainer.
+
+local addonName, ns = ...
+
+local TA = CreateFrame("Frame", "TrainerAdvisorCore")
+ns.TA = TA
+
+TA.trainerOpen = false
+TA.learning = false
+
+local PREFIX = "|cff66ccffTrainer Advisor|r: "
+local function Print(msg)
+    DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
+end
+ns.Print = Print
+
+-- Saved settings ---------------------------------------------------------
+
+local function InitDB()
+    TrainerAdvisorDB = TrainerAdvisorDB or {}
+    TrainerAdvisorCharDB = TrainerAdvisorCharDB or {}
+    local c = TrainerAdvisorCharDB
+    c.overrides = c.overrides or {}   -- [spellName] = "train" | "skip"
+    c.specOverride = c.specOverride   -- nil = auto
+    c.position = c.position           -- nil = attach to trainer window
+    if c.enabled == nil then c.enabled = true end
+end
+
+-- Spec detection ---------------------------------------------------------
+
+local function ClassToken()
+    local _, token = UnitClass("player")
+    return token
+end
+
+-- Points spent in each talent tree, the way Forever's own talent window
+-- reads them (C_Traits group currency). Returns { [treeName] = points, [orderIndex] = points }.
+local function TreePoints()
+    local result = {}
+    if not (C_SpecializationInfo and C_Traits and C_Traits.GetConfigInfo) then return result end
+    local ok = pcall(function()
+        local group = C_SpecializationInfo.GetActiveSpecGroup()
+        local configID = group and C_SpecializationInfo.GetCombatConfigIDForSpecGroup(group)
+        if not configID and C_ClassTalents then configID = C_ClassTalents.GetActiveConfigID() end
+        if not configID then return end
+        local info = C_Traits.GetConfigInfo(configID)
+        local treeID = info and info.treeIDs and info.treeIDs[1]
+        if not treeID then return end
+
+        local displayInfos = C_Traits.GetGroupDisplayInfoByTreeID(treeID) or {}
+        local groupIDs = {}
+        for _, d in ipairs(displayInfos) do groupIDs[#groupIDs + 1] = d.groupID end
+        local groupInfos = C_Traits.GetGroupCurrencyInfo(configID, groupIDs) or {}
+
+        for i, d in ipairs(displayInfos) do
+            local spent = 0
+            for _, g in ipairs(groupInfos) do
+                if g.traitNodeGroupID == d.groupID and g.currencyInfos and g.currencyInfos[1] then
+                    local v = g.currencyInfos[1].spent
+                    if (not canaccessvalue or canaccessvalue(v)) and type(v) == "number" then
+                        spent = v
+                    end
+                end
+            end
+            result[d.displayName or i] = spent
+            result[(d.orderIndex or (i - 1)) + 1] = spent
+        end
+    end)
+    if not ok then return {} end
+    return result
+end
+ns.TreePoints = TreePoints
+
+function ns.GetSpec()
+    local class = ClassToken()
+    local specs = ns.Data.specs[class]
+    if not specs then return nil, nil, false end
+
+    local forced = TrainerAdvisorCharDB.specOverride
+    if forced then
+        for _, s in ipairs(specs) do
+            if s.key == forced then return s.key, s.name, false end
+        end
+    end
+
+    local points = TreePoints()
+    local bestIndex, bestPoints = nil, 0
+    for i, s in ipairs(specs) do
+        local p = points[s.name] or points[i] or 0
+        if p > bestPoints then bestIndex, bestPoints = i, p end
+    end
+    if bestIndex then
+        return specs[bestIndex].key, specs[bestIndex].name, true
+    end
+
+    local def = ns.Data.defaultSpec[class]
+    for _, s in ipairs(specs) do
+        if s.key == def then return s.key, s.name, true end
+    end
+    return specs[1].key, specs[1].name, true
+end
+
+-- Recommendation ---------------------------------------------------------
+
+-- Returns "train" or "skip", plus the reason shown in the panel.
+function ns.Decide(spellName, rank)
+    local override = TrainerAdvisorCharDB.overrides[spellName]
+    if override then return override, "You changed this one" end
+
+    local classRules = ns.Data.rules[ClassToken()]
+    if not classRules then return "train", nil end
+
+    local specKey = ns.GetSpec()
+    local rule = (specKey and classRules[specKey] and classRules[specKey][spellName])
+        or (classRules.common and classRules.common[spellName])
+
+    if rule == "skip" then
+        return "skip", "Method.gg doesn't recommend this spell for leveling"
+    elseif rule == "first" then
+        if rank <= 1 then return "train", nil end
+        return "skip", "Method.gg only recommends rank 1"
+    elseif type(rule) == "number" then
+        if rank <= rule then return "train", nil end
+        return "skip", ("Method.gg only recommends ranks 1 to %d"):format(rule)
+    elseif type(rule) == "table" then
+        if rule[rank] then return "train", nil end
+        return "skip", "Method.gg doesn't recommend this rank"
+    end
+    return "train", nil
+end
+
+function ns.ToggleSpell(spellName, rank)
+    local o = TrainerAdvisorCharDB.overrides
+    local saved = o[spellName]
+    o[spellName] = nil
+    local current = ns.Decide(spellName, rank or 1)
+    o[spellName] = saved
+    -- Clicking cycles: suggested -> opposite -> back to suggested.
+    if o[spellName] then
+        o[spellName] = nil
+    else
+        o[spellName] = (current == "train") and "skip" or "train"
+    end
+end
+
+-- Trainer scan -----------------------------------------------------------
+
+-- True only at a class trainer. Hunters also visit a pet trainer, and
+-- profession trainers use the same window; both are ignored.
+local function IsClassTrainer()
+    if C_Trainer and C_Trainer.GetTrainerType and Enum and Enum.TrainerType then
+        local ok, t = pcall(C_Trainer.GetTrainerType)
+        if ok and t ~= nil then return t == Enum.TrainerType.General end
+    end
+    if IsTradeskillTrainer then
+        local ok, result = pcall(IsTradeskillTrainer)
+        if ok and result then return false end
+    end
+    return true
+end
+ns.IsClassTrainer = IsClassTrainer
+
+local function EnsureAvailableShown()
+    if GetTrainerServiceTypeFilter and SetTrainerServiceTypeFilter then
+        local ok, shown = pcall(GetTrainerServiceTypeFilter, "available")
+        if ok and not shown then
+            SetTrainerServiceTypeFilter("available", 1)
+        end
+    end
+end
+
+-- Rank text looks like "Rank 4" or "(Rank 4)". Text such as
+-- "(Requires: Level 60)" is not a rank, so it counts as rank 1.
+function ns.ParseRank(subText)
+    if type(subText) ~= "string" or subText == "" then return 1 end
+    local r = subText:match("[Rr]ank%s*(%d+)")
+    if not r and not subText:find(":") then r = subText:match("(%d+)") end
+    return tonumber(r) or 1
+end
+
+-- Returns a list of { index, name, rank, cost, icon, decision, reason }.
+function ns.Scan()
+    local list = {}
+    if not TA.trainerOpen or not IsClassTrainer() then return list end
+    if not GetNumTrainerServices then return list end
+
+    for i = 1, GetNumTrainerServices() do
+        -- Forever order: name, type, icon, required level, rank text, category
+        local name, serviceType, icon, _, subText = GetTrainerServiceInfo(i)
+        if name and serviceType == "available" then
+            local cost = 0
+            if GetTrainerServiceCost then
+                cost = GetTrainerServiceCost(i) or 0
+            end
+            local rank = ns.ParseRank(subText)
+            local hasRank = type(subText) == "string" and subText:find("%d") ~= nil and not subText:find(":")
+            local decision, reason = ns.Decide(name, rank)
+            list[#list + 1] = {
+                index = i, name = name, rank = rank, hasRank = hasRank, cost = cost,
+                icon = icon, decision = decision, reason = reason,
+            }
+        end
+    end
+    return list
+end
+
+function ns.Totals(list)
+    local trainCost, skipCost, trainCount = 0, 0, 0
+    for _, s in ipairs(list) do
+        if s.decision == "train" then
+            trainCost = trainCost + s.cost
+            trainCount = trainCount + 1
+        else
+            skipCost = skipCost + s.cost
+        end
+    end
+    return trainCost, skipCost, trainCount
+end
+
+-- Learn queue ------------------------------------------------------------
+-- Buys one spell at a time and waits for the trainer list to refresh,
+-- because indices shift after every purchase.
+
+local attempted, learned, spent, steps, tooExpensive
+
+local function FinishLearning(msg)
+    TA.learning = false
+    if TA.timeoutTimer then TA.timeoutTimer:Cancel() TA.timeoutTimer = nil end
+    if learned > 0 then
+        Print(("Learned %d spell%s for %s."):format(learned, learned == 1 and "" or "s",
+            ns.FormatMoney(spent)))
+    end
+    if #tooExpensive > 0 then
+        Print("Not enough money for: " .. table.concat(tooExpensive, ", ") .. ".")
+    elseif msg then
+        Print(msg)
+    end
+    if ns.Refresh then ns.Refresh() end
+end
+
+function ns.LearnNext()
+    if not TA.learning then return end
+    if not TA.trainerOpen then return FinishLearning("Stopped because the trainer window closed.") end
+    if InCombatLockdown and InCombatLockdown() then
+        return FinishLearning("Stopped because you entered combat.")
+    end
+
+    steps = steps + 1
+    if steps > 60 then return FinishLearning() end
+
+    local money = GetMoney()
+    for _, s in ipairs(ns.Scan()) do
+        local key = s.name .. "#" .. s.rank
+        if s.decision == "train" and not attempted[key] then
+            attempted[key] = true
+            if s.cost > money then
+                tooExpensive[#tooExpensive + 1] = s.name
+            else
+                learned = learned + 1
+                spent = spent + s.cost
+                BuyTrainerService(s.index)
+                -- If the list never refreshes, continue anyway after a moment.
+                if TA.timeoutTimer then TA.timeoutTimer:Cancel() end
+                TA.timeoutTimer = C_Timer.NewTimer(1.5, ns.LearnNext)
+                return
+            end
+        end
+    end
+    FinishLearning(learned == 0 and "Nothing left to learn here." or nil)
+end
+
+function ns.LearnRecommended()
+    if TA.learning then return end
+    if InCombatLockdown and InCombatLockdown() then
+        return Print("You can't train during combat.")
+    end
+    attempted, learned, spent, steps, tooExpensive = {}, 0, 0, 0, {}
+    TA.learning = true
+    ns.LearnNext()
+end
+
+-- Money ------------------------------------------------------------------
+
+function ns.FormatMoney(copper)
+    copper = copper or 0
+    if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
+        return C_CurrencyInfo.GetCoinTextureString(copper)
+    end
+    local g = math.floor(copper / 10000)
+    local s = math.floor((copper % 10000) / 100)
+    local c = copper % 100
+    local parts = {}
+    if g > 0 then parts[#parts + 1] = g .. "g" end
+    if s > 0 then parts[#parts + 1] = s .. "s" end
+    if c > 0 or #parts == 0 then parts[#parts + 1] = c .. "c" end
+    return table.concat(parts, " ")
+end
+
+-- Events -----------------------------------------------------------------
+
+TA:RegisterEvent("ADDON_LOADED")
+TA:RegisterEvent("TRAINER_SHOW")
+TA:RegisterEvent("TRAINER_CLOSED")
+TA:RegisterEvent("TRAINER_UPDATE")
+TA:RegisterEvent("PLAYER_MONEY")
+TA:RegisterEvent("PLAYER_REGEN_DISABLED")
+TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
+TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
+
+local function IsTrainerInteraction(kind)
+    return Enum and Enum.PlayerInteractionType and kind == Enum.PlayerInteractionType.Trainer
+end
+
+TA:SetScript("OnEvent", function(self, event, arg1)
+    if event == "ADDON_LOADED" then
+        if arg1 == addonName then InitDB() end
+    elseif event == "TRAINER_SHOW"
+        or (event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" and IsTrainerInteraction(arg1)) then
+        if self.trainerOpen then return end
+        self.trainerOpen = true
+        -- Wait a moment so Blizzard's trainer window (or a UI addon's) is shown first.
+        C_Timer.After(0.1, function()
+            if self.trainerOpen and TrainerAdvisorCharDB.enabled and IsClassTrainer() then
+                EnsureAvailableShown()
+                if ns.Show then ns.Show() end
+            end
+        end)
+    elseif event == "TRAINER_CLOSED"
+        or (event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and IsTrainerInteraction(arg1)) then
+        self.trainerOpen = false
+        self.learning = false
+        if ns.Hide then ns.Hide() end
+    elseif event == "TRAINER_UPDATE" then
+        if self.learning then
+            if self.timeoutTimer then self.timeoutTimer:Cancel() self.timeoutTimer = nil end
+            C_Timer.After(0.2, ns.LearnNext)
+        elseif ns.Refresh then
+            ns.Refresh()
+        end
+    elseif event == "PLAYER_MONEY" then
+        if self.trainerOpen and not self.learning and ns.Refresh then ns.Refresh() end
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        if self.learning then FinishLearning("Stopped because you entered combat.") end
+    end
+end)
+
+-- Slash commands ---------------------------------------------------------
+
+SLASH_TRAINERADVISOR1 = "/ta"
+SLASH_TRAINERADVISOR2 = "/traineradvisor"
+SlashCmdList.TRAINERADVISOR = function(msg)
+    local cmd, arg = (msg or ""):lower():match("^(%S*)%s*(.-)$")
+    local c = TrainerAdvisorCharDB
+
+    if cmd == "spec" then
+        local specs = ns.Data.specs[ClassToken()]
+        if not specs then return Print("No spec lists for your class yet.") end
+        if arg == "auto" or arg == "" then
+            c.specOverride = nil
+            Print("Spec now follows your talents.")
+        else
+            for _, s in ipairs(specs) do
+                if s.key:lower() == arg then
+                    c.specOverride = s.key
+                    Print("Spec set to " .. s.name .. ".")
+                    if ns.Refresh then ns.Refresh() end
+                    return
+                end
+            end
+            local keys = {}
+            for _, s in ipairs(specs) do keys[#keys + 1] = s.key:lower() end
+            Print("Type /ta spec followed by " .. table.concat(keys, ", ") .. " or auto.")
+        end
+    elseif cmd == "reset" then
+        wipe(c.overrides)
+        Print("Every tag you flipped is back to the recommendation.")
+    elseif cmd == "unpin" or cmd == "attach" then
+        c.position = nil
+        Print("Panel attached to the trainer window again.")
+    elseif cmd == "off" then
+        c.enabled = false
+        if ns.Hide then ns.Hide() end
+        Print("Panel turned off. Type /ta on to turn it back on.")
+    elseif cmd == "on" then
+        c.enabled = true
+        Print("Panel turned on.")
+        if TA.trainerOpen and IsClassTrainer() and ns.Show then ns.Show() end
+    else
+        Print("Commands:")
+        Print("/ta spec bm, mm or sv (hunter), holy, prot or ret (paladin), or auto - choose which list to use")
+        Print("/ta reset - undo every tag you flipped")
+        Print("/ta attach - move the panel back next to the trainer")
+        Print("/ta on or /ta off - show or hide the panel")
+        Print("Click a Train or Skip tag to flip it. Drag the panel's title to move it.")
+    end
+    if ns.Refresh then ns.Refresh() end
+end

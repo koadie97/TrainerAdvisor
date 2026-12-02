@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Trainer Advisor
+## Notes: Marks each class trainer spell as Train or Skip for your spec, totals the cost, and learns the recommended ones in one click.
+## Author: You
+## Version: 0.4.2
+## SavedVariables: TrainerAdvisorDB
+## SavedVariablesPerCharacter: TrainerAdvisorCharDB
+
+Data.lua
+Core.lua
+UI.lua

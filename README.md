@@ -1,0 +1,43 @@
+# Trainer Advisor
+
+A World of Warcraft: Forever addon that sits next to your class trainer and marks each spell **Train** or **Skip**, based on Method.gg's recommended leveling spells. It adds up the cost and buys every Train spell in one click.
+
+## Download
+
+Get the latest `TrainerAdvisor-x.x.x.zip` from the [Releases page](https://github.com/koadie97/TrainerAdvisor/releases/latest).
+
+## Install
+
+1. Close WoW.
+2. Unzip the file into your Forever AddOns folder, so you end up with a `TrainerAdvisor` folder there:
+   - Windows: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
+   - Mac: `Applications/World of Warcraft/_forever_/Interface/AddOns/`
+3. Inside the `TrainerAdvisor` folder you should see `TrainerAdvisor.toc`, `Data.lua`, `Core.lua` and `UI.lua`. If you see a `TrainerAdvisor` folder inside another one, move the inner one up a level.
+4. Start WoW. On the character screen, click **AddOns** and make sure Trainer Advisor is ticked.
+
+## Use
+
+- Talk to your class trainer. The panel opens beside the trainer window.
+- Click a Train or Skip tag to flip it. Your choice is saved for that character.
+- Click **Learn recommended** to buy every spell marked Train. This spends your gold, so check the list first.
+- Click the Spec line to choose a spec's list, or to follow your talents again.
+- Drag the panel's title to move it.
+
+| Command | What it does |
+| --- | --- |
+| `/ta` | Show the list of commands |
+| `/ta spec mm` | Use one spec's list: `bm`, `mm` or `sv` (hunter), `holy`, `prot` or `ret` (paladin) |
+| `/ta spec auto` | Follow your talents again |
+| `/ta reset` | Undo every tag you flipped |
+| `/ta attach` | Move the panel back next to the trainer |
+| `/ta off`, `/ta on` | Hide or show the panel |
+
+## Classes
+
+The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **Hunter** and **Paladin**. A few spec exceptions keep your own spec's key spells on Train: Survival's melee attacks, Marksmanship's Sniper Shot and Trueshot Aura, Holy's Holy Shock and Protection's Holy Shield.
+
+Other classes see every spell as Train until lists are added in `Data.lua`.
+
+## Works with other UI addons
+
+Trainer Advisor never changes, moves or hides Blizzard's trainer window. It reads the trainer through the game's API and draws its own small panel, so it works alongside EllesmereUI, ElvUI or any other UI addon. It doesn't use the internet or read files on your computer.
