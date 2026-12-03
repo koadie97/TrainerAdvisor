@@ -88,7 +88,7 @@ end
 
 button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:SetText("Trainer Advisor")
+    GameTooltip:SetText("Trainer Advisor" .. (ns.Version and ("  |cff999999v" .. ns.Version() .. "|r") or ""))
     local on = TrainerAdvisorCharDB and TrainerAdvisorCharDB.enabled
     GameTooltip:AddLine("Panel: " .. (on and "|cff5ad95aOn|r" or "|cffff5555Off|r"), 1, 1, 1)
     GameTooltip:AddLine("Spec: " .. SpecLine(), 1, 1, 1)
@@ -148,7 +148,7 @@ function ns.BuildMenu()
     local specs = ns.Data.specs[token]
     local list = {}
 
-    list[#list + 1] = { header = "Trainer Advisor" }
+    list[#list + 1] = { header = "Trainer Advisor" .. (ns.Version and ("  |cff999999v" .. ns.Version() .. "|r") or "") }
     list[#list + 1] = {
         text = Check(c.enabled) .. "Show the panel at class trainers",
         action = function()
@@ -186,6 +186,11 @@ function ns.BuildMenu()
             c.position = nil
             ns.Print("The panel will open next to the trainer again.")
         end,
+    }
+    list[#list + 1] = {
+        text = "Open the full settings page",
+        closes = true,
+        action = function() if ns.OpenOptions then ns.OpenOptions() end end,
     }
     list[#list + 1] = {
         text = "Hide this minimap button",
@@ -246,6 +251,7 @@ end)
 function ns.SetMinimapButtonShown(show)
     Settings().hide = not show
     if show then Place(); button:Show() else button:Hide(); menu:Hide() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
 local loader = CreateFrame("Frame")

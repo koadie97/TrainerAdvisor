@@ -148,42 +148,77 @@ end
 
 -- Trainer scan -----------------------------------------------------------
 
--- The trainer NPC's title, e.g. "<Hunter Trainer>" or "<Pet Trainer>", read
--- the same way the game's own tooltip does. Returns nil if it can't be read.
-local function TrainerTitle()
+-- The trainer NPC's tooltip lines under its name, e.g. "Hunter Trainer",
+-- "Pet Trainer" or "Wolf Riding Instructor". Brackets are stripped, since
+-- nameplates show "<Pet Trainer>" but the tooltip shows "Pet Trainer".
+-- Returns nil if the tooltip can't be read.
+local function TrainerTitleLines()
     if not (C_TooltipInfo and C_TooltipInfo.GetUnit) then return nil end
     local ok, data = pcall(C_TooltipInfo.GetUnit, "npc")
     if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
-    for i = 2, math.min(#data.lines, 4) do
+    local out = {}
+    for i = 2, math.min(#data.lines, 5) do
         local text = data.lines[i] and data.lines[i].leftText
         if type(text) == "string" and (not canaccessvalue or canaccessvalue(text)) then
-            local title = text:match("^<(.+)>$")
-            if title then return title end
+            out[#out + 1] = (text:gsub("^<(.*)>$", "%1"))
         end
     end
-    return nil
+    return out
 end
-ns.TrainerTitle = TrainerTitle
+ns.TrainerTitleLines = TrainerTitleLines
 
--- Does the title name the player's class? Checks the localized class name,
--- including male and female forms where the language has both.
-local function TitleMatchesClass(title)
-    local lowerTitle = title:lower()
+-- The player's class name in every form the game might use.
+local function ClassNames()
     local names = {}
     local localized, token = UnitClass("player")
-    if localized then names[#names + 1] = localized end
+    if localized then names[#names + 1] = localized:lower() end
     for _, list in ipairs({ LOCALIZED_CLASS_NAMES_MALE, LOCALIZED_CLASS_NAMES_FEMALE }) do
-        if type(list) == "table" and token and list[token] then names[#names + 1] = list[token] end
+        if type(list) == "table" and token and list[token] then names[#names + 1] = list[token]:lower() end
     end
-    for _, n in ipairs(names) do
-        if lowerTitle:find(n:lower(), 1, true) then return true end
-    end
-    return false
+    return names
 end
 
--- True only at your own class trainer. Hunters' pet trainer NPCs, weapon
--- masters and profession trainers all use the same window, so they are
--- ruled out by trainer type, by having no spells, or by their title.
+local TITLE_WORDS = { "trainer", "instructor", "master", "teacher" }
+
+-- "class" if a title line names your class, "other" if a title line looks
+-- like some other trainer, nil if we can't tell from the tooltip.
+local function TitleVerdict()
+    local lines = TrainerTitleLines()
+    if not lines then return nil end
+    local names = ClassNames()
+    local sawTitle = false
+    for _, line in ipairs(lines) do
+        local l = line:lower()
+        for _, n in ipairs(names) do
+            if l:find(n, 1, true) then return "class" end
+        end
+        for _, w in ipairs(TITLE_WORDS) do
+            if l:find(w, 1, true) then sawTitle = true end
+        end
+    end
+    return sawTitle and "other" or nil
+end
+
+-- Backup check from the spells themselves: pet skills, riding and weapon
+-- skills are never class spells.
+local function OnlyNonClassSpells()
+    if not (GetNumTrainerServices and GetTrainerServiceInfo) then return false end
+    local ok, n = pcall(GetNumTrainerServices)
+    if not ok or not n or n == 0 then return false end
+    local non = ns.Data.notClassSpells or {}
+    for i = 1, n do
+        local name = GetTrainerServiceInfo(i)
+        if type(name) == "string" and (not canaccessvalue or canaccessvalue(name)) then
+            if not non[name] then return false end
+        end
+    end
+    return true
+end
+
+-- True only at your own class trainer. Pet trainers, riding instructors,
+-- weapon masters and profession trainers all use the same window, so they
+-- are ruled out by trainer type, by having no spells, by their title, or by
+-- teaching only pet, riding or weapon skills.
 local function IsClassTrainer()
     if C_Trainer and C_Trainer.GetTrainerType and Enum and Enum.TrainerType then
         local ok, t = pcall(C_Trainer.GetTrainerType)
@@ -197,8 +232,10 @@ local function IsClassTrainer()
         local ok, n = pcall(GetNumTrainerServices)
         if ok and n == 0 then return false end
     end
-    local title = TrainerTitle()
-    if title and not TitleMatchesClass(title) then return false end
+    local verdict = TitleVerdict()
+    if verdict == "class" then return true end
+    if verdict == "other" then return false end
+    if OnlyNonClassSpells() then return false end
     return true
 end
 ns.IsClassTrainer = IsClassTrainer
@@ -487,6 +524,12 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         local hidden = m and m.hide
         if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(hidden and true or false) end
         Print(hidden and "Minimap button shown." or "Minimap button hidden. Type /ta minimap to show it again.")
+    elseif cmd == "options" or cmd == "settings" or cmd == "config" then
+        if ns.OpenOptions then ns.OpenOptions() end
+        return
+    elseif cmd == "version" then
+        Print("Version " .. (ns.Version and ns.Version() or "?"))
+        return
     elseif cmd == "off" then
         c.enabled = false
         if ns.Hide then ns.Hide() end
@@ -496,7 +539,8 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         Print("Panel turned on.")
         if TA.trainerOpen and IsClassTrainer() and ns.Show then ns.Show() end
     else
-        Print("Commands:")
+        Print("Version " .. (ns.Version and ns.Version() or "?") .. ". Commands:")
+        Print("/ta options - open the settings page (also in Options > AddOns)")
         Print("/ta spec bm, mm or sv (hunter), holy, prot or ret (paladin), or auto - choose which list to use")
         Print("/ta reset - undo every tag you flipped")
         Print("/ta attach - move the panel back next to the trainer")
@@ -505,4 +549,5 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         Print("Click a Train or Skip tag to flip it. Drag the panel's title to move it.")
     end
     if ns.Refresh then ns.Refresh() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
 end

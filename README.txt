@@ -44,6 +44,9 @@ Commands:
   /ta attach       move the panel back next to the trainer
   /ta off, /ta on  hide or show the panel
   /ta minimap      show or hide the minimap button
+  /ta options      open the settings page (also under
+                   Options > AddOns > Trainer Advisor)
+  /ta version      show which version you have
 
 WORKS WITH OTHER UI ADDONS
 --------------------------

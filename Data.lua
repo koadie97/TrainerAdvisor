@@ -125,3 +125,23 @@ ns.Data.rules = {
         RET = {},
     },
 }
+
+-- Things other trainers teach that are never class spells: hunter pet skills
+-- (Beast Training), riding, and weapon skills. Used as a backup check so the
+-- panel stays closed at those trainers if their title can't be read.
+local notClass = {}
+for _, n in ipairs({
+    -- pet skills
+    "Great Stamina", "Natural Armor", "Growl", "Cower", "Bite", "Claw", "Dash",
+    "Dive", "Prowl", "Charge", "Furious Howl", "Lightning Breath", "Scorpid Poison",
+    "Shell Shield", "Thunderstomp", "Avoidance", "Screech",
+    "Arcane Resistance", "Fire Resistance", "Frost Resistance",
+    "Nature Resistance", "Shadow Resistance",
+    -- riding
+    "Apprentice Riding", "Journeyman Riding", "Expert Riding", "Artisan Riding",
+    -- weapon skills
+    "Swords", "Two-Handed Swords", "Axes", "Two-Handed Axes", "Maces",
+    "Two-Handed Maces", "Daggers", "Fist Weapons", "Polearms", "Staves",
+    "Bows", "Guns", "Crossbows", "Thrown", "Wands",
+}) do notClass[n] = true end
+ns.Data.notClassSpells = notClass
