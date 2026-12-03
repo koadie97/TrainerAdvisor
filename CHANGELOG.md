@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to Trainer Advisor. Newest first.
+
+## v0.9.1 (2026-12-02)
+- Panel size presets (Small, Normal, Large) in the minimap button menu. A size set by dragging shows as Custom.
+- Settings page (Options > AddOns) has Small/Normal/Large buttons plus Width and Spells shown controls with - and +.
+
+## v0.9.0 (2026-12-02)
+- Resize the panel by dragging its bottom-right corner: sideways for width, up or down for how many spells show.
+- Lock/Unlock button in the panel's title bar. Locked panels can't be moved or resized.
+- New commands: `/ta lock`, `/ta unlock`, `/ta size` (back to normal size).
+
+## v0.8.1 (2026-12-02)
+- Scroll bar beside the list when there are more than 14 spells. Drag it, click it, or use the mouse wheel.
+
+## v0.8.0 (2026-12-02)
+- Method.gg recommended leveling spells for all nine classes: Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock and Warrior.
+- Druid and warrior spells named like pet skills (Growl, Prowl, Charge) are no longer mistaken for a pet trainer.
+
+## v0.7.2 (2026-12-02)
+- `/ta version` always shows the version actually running, even after `/reload`.
+
+## v0.7.1 (2026-12-02)
+- Flipping a tag moves the spell to its Train or Skip group right away.
+
+## v0.7.0 (2026-12-02)
+- Settings page in Options > AddOns > Trainer Advisor.
+- Version number shown in the minimap tooltip, its menu, `/ta` and `/ta version`.
+- Fix: the panel no longer opens at pet trainers or riding instructors.
+- Needs a full game restart after installing (new file).
+
+## v0.6.4 (2026-12-02)
+- Shows 14 rows; scroll with the mouse wheel for the rest.
+
+## v0.6.3 (2026-12-02)
+- Every spell gets a row.
+
+## v0.6.2 (2026-12-02)
+- Train spells listed first. A flipped row stays in place instead of jumping away.
+
+## v0.6.1 (2026-12-02)
+- Stays hidden at pet trainer NPCs and weapon masters.
+
+## v0.6.0 (2026-12-02)
+- Minimap button with a settings menu.
+- Click anywhere on a row to flip its tag.
+
+## v0.5.2 (2026-12-02)
+- Fix: "blocked from an action" error when pressing Escape. The confirm step now lives inside the panel.
+
+## v0.5.1 (2026-12-02)
+- Confirm before buying, showing the total and whether you can afford it.
+- "Your gold" line in the panel; the cost turns red when you're short.
+
+## Earlier
+- First working versions for Hunter and Paladin: Train/Skip tags, cost totals, one-click Learn recommended.
