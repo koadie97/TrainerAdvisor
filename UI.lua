@@ -6,7 +6,6 @@ local _, ns = ...
 
 local WIDTH = 300
 local ROW_H = 34
-local MAX_ROWS = 14
 
 local COLOR_TRAIN = { 0.35, 0.85, 0.35 }
 local COLOR_SKIP  = { 0.95, 0.75, 0.25 }
@@ -94,6 +93,19 @@ specBtn:SetScript("OnLeave", GameTooltip_Hide)
 
 -- Rows ------------------------------------------------------------------
 
+-- Row area. Every spell gets a row; this area only scrolls (mouse wheel)
+-- when the list is taller than the screen.
+local rowArea = CreateFrame("ScrollFrame", nil, panel)
+local rowContent = CreateFrame("Frame", nil, rowArea)
+rowContent:SetSize(WIDTH - 20, 1)
+rowArea:SetScrollChild(rowContent)
+rowArea:EnableMouseWheel(true)
+rowArea:SetScript("OnMouseWheel", function(self, delta)
+    local maxScroll = math.max(0, (rowContent:GetHeight() or 0) - (self:GetHeight() or 0))
+    local v = (self:GetVerticalScroll() or 0) - delta * ROW_H * 2
+    self:SetVerticalScroll(math.max(0, math.min(v, maxScroll)))
+end)
+
 local rows = {}
 local order -- display order, kept while the panel is open
 
@@ -115,7 +127,7 @@ end
 
 local function GetRow(i)
     if rows[i] then return rows[i] end
-    local r = CreateFrame("Frame", nil, panel)
+    local r = CreateFrame("Frame", nil, rowContent)
     r:SetHeight(ROW_H)
     r:EnableMouse(true)
     r:SetScript("OnEnter", RowOnEnter)
@@ -270,18 +282,28 @@ function ns.Refresh()
     local display = {}
     for _, k in ipairs(order) do display[#display + 1] = byKey[k] end
 
-    -- As many rows as fit on the screen.
+    -- Every spell gets a row.
+    local contentH = #display * ROW_H
     local screenH = (UIParent.GetHeight and UIParent:GetHeight()) or 0
-    local maxRows = math.max(MAX_ROWS, math.floor((screenH - 220) / ROW_H))
-    local shown = math.min(#display, maxRows)
-    local y = -58
+    local areaH = contentH
+    if screenH > 0 then
+        areaH = math.min(contentH, math.max(ROW_H * 6, screenH - 260))
+    end
+    rowArea:ClearAllPoints()
+    rowArea:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -58)
+    rowArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10, -58)
+    rowArea:SetHeight(math.max(areaH, 1))
+    rowContent:SetHeight(math.max(contentH, 1))
+    local maxScroll = math.max(0, contentH - areaH)
+    if (rowArea:GetVerticalScroll() or 0) > maxScroll then rowArea:SetVerticalScroll(maxScroll) end
 
-    for i = 1, shown do
+    local ry = 0
+    for i = 1, #display do
         local s = display[i]
         local r = GetRow(i)
         r:ClearAllPoints()
-        r:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y)
-        r:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10, y)
+        r:SetPoint("TOPLEFT", rowContent, "TOPLEFT", 0, ry)
+        r:SetPoint("TOPRIGHT", rowContent, "TOPRIGHT", 0, ry)
         r.serviceIndex = s.index
         r.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         r.name:SetText(s.name)
@@ -298,9 +320,10 @@ function ns.Refresh()
             r.tag:SetBackdropBorderColor(col[1], col[2], col[3], 0.6)
         end
         r:Show()
-        y = y - ROW_H
+        ry = ry - ROW_H
     end
-    for i = shown + 1, #rows do rows[i]:Hide() end
+    for i = #display + 1, #rows do rows[i]:Hide() end
+    local y = -58 - (#display > 0 and areaH or 0)
 
     emptyText:ClearAllPoints()
     moreText:ClearAllPoints()
@@ -311,8 +334,8 @@ function ns.Refresh()
     else
         emptyText:Hide()
     end
-    if #list > shown then
-        moreText:SetText(("%d more will show after you learn some of these."):format(#list - shown))
+    if contentH > areaH then
+        moreText:SetText(("Scroll to see all %d spells."):format(#display))
         moreText:SetPoint("TOPLEFT", 12, y - 4)
         moreText:Show()
         y = y - 20
