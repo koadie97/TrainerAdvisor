@@ -206,10 +206,11 @@ local function OnlyNonClassSpells()
     local ok, n = pcall(GetNumTrainerServices)
     if not ok or not n or n == 0 then return false end
     local non = ns.Data.notClassSpells or {}
+    local shared = (ns.Data.sharedNames or {})[ClassToken()] or {}
     for i = 1, n do
         local name = GetTrainerServiceInfo(i)
         if type(name) == "string" and (not canaccessvalue or canaccessvalue(name)) then
-            if not non[name] then return false end
+            if not non[name] or shared[name] then return false end
         end
     end
     return true
@@ -541,7 +542,10 @@ SlashCmdList.TRAINERADVISOR = function(msg)
     else
         Print("Version " .. (ns.Version and ns.Version() or "?") .. ". Commands:")
         Print("/ta options - open the settings page (also in Options > AddOns)")
-        Print("/ta spec bm, mm or sv (hunter), holy, prot or ret (paladin), or auto - choose which list to use")
+        local specs = ns.Data.specs[ClassToken()]
+        local keys = {}
+        for _, sp in ipairs(specs or {}) do keys[#keys + 1] = sp.key:lower() end
+        Print("/ta spec " .. (#keys > 0 and table.concat(keys, ", ") or "<spec>") .. " or auto - choose which list to use")
         Print("/ta reset - undo every tag you flipped")
         Print("/ta attach - move the panel back next to the trainer")
         Print("/ta on or /ta off - show or hide the panel")

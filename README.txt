@@ -37,8 +37,8 @@ USE
 
 Commands:
   /ta              show the list of commands
-  /ta spec mm      use one spec's list: bm, mm or sv (hunter),
-                   holy, prot or ret (paladin)
+  /ta spec mm      use one spec's list (type /ta to see your
+                   class's spec names)
   /ta spec auto    follow your talents again
   /ta reset        undo every tag you flipped
   /ta attach       move the panel back next to the trainer
@@ -69,7 +69,7 @@ Turn on error messages first by typing:  /console scriptErrors 1
 7. Copy any red error text and send it back with your answers.
 
 The Train and Skip picks follow Method.gg's Recommended Leveling Spells
-for Hunter and Paladin. A few spec exceptions keep your own spec's key
-spells on Train: Survival's melee attacks, Marksmanship's Sniper Shot and
-Trueshot Aura, Holy's Holy Shock and Protection's Holy Shield.
-Other classes see every spell as Train until lists are added.
+for all nine classes. A few spec exceptions keep your own spec's key
+spells on Train for hunters and paladins: Survival's melee attacks,
+Marksmanship's Sniper Shot and Trueshot Aura, Holy's Holy Shock and
+Protection's Holy Shield.

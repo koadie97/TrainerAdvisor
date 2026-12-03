@@ -126,6 +126,268 @@ ns.Data.rules = {
     },
 }
 
+-- Classes added December 2026, read straight from each Method.gg page's
+-- "Recommended spell" marks. Spells Method recommends at every rank are
+-- left out (they default to Train). Talent spells follow Method too.
+ns.Data.specs.DRUID = {
+    { key = "BAL", name = "Balance" },
+    { key = "FERAL", name = "Feral Combat" },
+    { key = "RESTO", name = "Restoration" },
+}
+ns.Data.defaultSpec.DRUID = "FERAL"
+ns.Data.rules.DRUID = {
+    common = {
+        ["Healing Touch"] = 8,
+        ["Wrath"] = 3,
+        ["Moonfire"] = 3,
+        ["Rejuvenation"] = 8,
+        ["Entangling Roots"] = 4,
+        ["Nature's Grasp"] = 5,
+        ["Regrowth"] = { [1] = true, [2] = true, [3] = true, [5] = true, [6] = true, [9] = true },
+        ["Revive"] = 1,
+        ["Swipe"] = 4,
+        ["Hibernate"] = "skip",
+        ["Prowl"] = 2,
+        ["Rebirth"] = 1,
+        ["Shred"] = "skip",
+        ["Starfire"] = "skip",
+        ["Soothe Animal"] = "skip",
+        ["Insect Swarm"] = "skip",
+        ["Lacerate"] = "skip",
+        ["Swiftmend"] = "skip",
+        ["Abolish Poison"] = "skip",
+        ["Cower"] = "skip",
+        ["Nature's Swiftness"] = "skip",
+        ["Tranquility"] = "skip",
+        ["Track Humanoids"] = "skip",
+        ["Pounce"] = "skip",
+        ["Hurricane"] = "skip",
+        ["Moonkin Form"] = "skip",
+        ["Primal Bite"] = "skip",
+        ["Wild Growth"] = "skip",
+    },
+}
+ns.Data.specs.MAGE = {
+    { key = "ARCANE", name = "Arcane" },
+    { key = "FIRE", name = "Fire" },
+    { key = "FROST", name = "Frost" },
+}
+ns.Data.defaultSpec.MAGE = "FROST"
+ns.Data.rules.MAGE = {
+    common = {
+        ["Fireball"] = 3,
+        ["Frost Armor"] = { [2] = true, [3] = true },
+        ["Fire Blast"] = 1,
+        ["Arcane Missiles"] = { [1] = true, [3] = true, [7] = true },
+        ["Dampen Magic"] = "skip",
+        ["Slow Fall"] = "skip",
+        ["Flamestrike"] = { [2] = true, [3] = true, [5] = true, [6] = true },
+        ["Amplify Magic"] = "skip",
+        ["Arcane Blast"] = { [5] = true },
+        ["Fire Ward"] = "skip",
+        ["Mana Shield"] = "skip",
+        ["Pyroblast"] = "skip",
+        ["Frost Ward"] = "skip",
+        ["Scorch"] = "skip",
+        ["Arcane Wrath"] = "skip",
+        ["Ice Armor"] = 1,
+        ["Blast Wave"] = "skip",
+        ["Presence of Mind"] = "skip",
+        ["Arcane Power"] = "skip",
+        ["Combustion"] = "skip",
+        ["Frostfire Bolt"] = "skip",
+    },
+}
+ns.Data.specs.PRIEST = {
+    { key = "DISC", name = "Discipline" },
+    { key = "HOLY", name = "Holy" },
+    { key = "SHADOW", name = "Shadow" },
+}
+ns.Data.defaultSpec.PRIEST = "SHADOW"
+ns.Data.rules.PRIEST = {
+    common = {
+        ["Lesser Heal"] = 2,
+        ["Power Word: Fortitude"] = { [1] = true, [2] = true, [3] = true, [4] = true, [6] = true },
+        ["Smite"] = 2,
+        ["Renew"] = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [8] = true, [9] = true },
+        ["Fade"] = "skip",
+        ["Resurrection"] = 1,
+        ["Psychic Scream"] = 1,
+        ["Cure Disease"] = "skip",
+        ["Heal"] = "skip",
+        ["Divine Grace"] = { [2] = true },
+        ["Dispel Magic"] = { [2] = true },
+        ["Desperate Prayer"] = { [4] = true },
+        ["Starshards"] = "skip",
+        ["Shackle Undead"] = 1,
+        ["Touch of Weakness"] = { [2] = true, [3] = true, [4] = true, [5] = true },
+        ["Flash Heal"] = "skip",
+        ["Holy Fire"] = "skip",
+        ["Holy Nova"] = "skip",
+        ["Inner Focus"] = "skip",
+        ["Mind Flay"] = { [4] = true, [5] = true, [6] = true },
+        ["Mind Soothe"] = "skip",
+        ["Hex of Weakness"] = "skip",
+        ["Mind Vision"] = "skip",
+        ["Mana Burn"] = "skip",
+        ["Vampiric Embrace"] = "skip",
+        ["Dark Sacrifice"] = { [2] = true, [3] = true, [4] = true },
+        ["Mind Control"] = "skip",
+        ["Penance"] = "skip",
+        ["Prayer of Healing"] = "skip",
+        ["Shadow Protection"] = "skip",
+        ["Silence"] = "skip",
+        ["Chastise"] = "skip",
+        ["Contingency Plan"] = "skip",
+        ["Feedback"] = "skip",
+        ["Levitate"] = "skip",
+        ["Greater Heal"] = "skip",
+        ["Lightwell"] = "skip",
+        ["Power Infusion"] = "skip",
+        ["Prayer of Mending"] = "skip",
+        ["Prayer of Spirit"] = "skip",
+    },
+}
+ns.Data.specs.ROGUE = {
+    { key = "ASSA", name = "Assassination" },
+    { key = "COMBAT", name = "Combat" },
+    { key = "SUB", name = "Subtlety" },
+}
+ns.Data.defaultSpec.ROGUE = "COMBAT"
+ns.Data.rules.ROGUE = {
+    common = {
+        ["Eviscerate"] = { [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true },
+        ["Pick Lock"] = "skip",
+        ["Sinister Strike"] = { [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true },
+        ["Backstab"] = 3,
+        ["Gouge"] = 1,
+        ["Sap"] = 1,
+        ["Kick"] = { [1] = true, [4] = true },
+        ["Garrote"] = 1,
+        ["Expose Armor"] = "skip",
+        ["Feint"] = "skip",
+        ["Poised"] = "skip",
+        ["Crippling Poison"] = "skip",
+        ["Premeditation"] = "skip",
+        ["Riposte"] = "skip",
+        ["Rupture"] = "skip",
+        ["Vanish"] = 1,
+        ["Detect Traps"] = "skip",
+        ["Mind-numbing Poison"] = "skip",
+        ["Cold Blood"] = "skip",
+        ["Ghostly Strike"] = "skip",
+        ["Cheap Shot"] = "skip",
+        ["Blade Flurry"] = "skip",
+        ["Disarm Trap"] = "skip",
+        ["Hemorrhage"] = "skip",
+        ["Kidney Shot"] = "skip",
+        ["Preparation"] = "skip",
+        ["Wound Poison"] = "skip",
+        ["Mind-numbing Poison II"] = "skip",
+        ["Adrenaline Rush"] = "skip",
+        ["Death Mark"] = "skip",
+        ["Mutilate"] = "skip",
+        ["Safe Fall"] = "skip",
+        ["Wound Poison II"] = "skip",
+        ["Instant Poison IV"] = "skip",
+        ["Wound Poison III"] = "skip",
+        ["Crippling Poison II"] = "skip",
+        ["Instant Poison V"] = "skip",
+        ["Mind-numbing Poison III"] = "skip",
+        ["Deadly Poison IV"] = "skip",
+        ["Wound Poison IV"] = "skip",
+    },
+}
+ns.Data.specs.SHAMAN = {
+    { key = "ELE", name = "Elemental" },
+    { key = "ENH", name = "Enhancement" },
+    { key = "RESTO", name = "Restoration" },
+}
+ns.Data.defaultSpec.SHAMAN = "ENH"
+ns.Data.rules.SHAMAN = {
+    common = {
+        ["Rockbiter Weapon"] = 4,
+        ["Flametongue Weapon"] = { [2] = true, [3] = true },
+        ["Ancestral Spirit"] = { [1] = true, [2] = true, [4] = true },
+        ["Stoneskin Totem"] = "skip",
+        ["Frostbrand Weapon"] = "skip",
+        ["Water Shield"] = "skip",
+        ["Water Breathing"] = "skip",
+        ["Frost Resistance Totem"] = "skip",
+        ["Mana Tide Totem"] = "skip",
+        ["Far Sight"] = "skip",
+        ["Fire Resistance Totem"] = "skip",
+        ["Flametongue Totem"] = "skip",
+        ["Water Walking"] = "skip",
+        ["Nature Resistance Totem"] = "skip",
+        ["Nature's Swiftness"] = "skip",
+        ["Sentry Totem"] = "skip",
+        ["Windwall Totem"] = "skip",
+        ["Chain Heal"] = "skip",
+        ["Lightning Mastery"] = "skip",
+        ["Riptide"] = "skip",
+        ["Grace of Air Totem"] = "skip",
+    },
+}
+ns.Data.specs.WARLOCK = {
+    { key = "AFF", name = "Affliction" },
+    { key = "DEMO", name = "Demonology" },
+    { key = "DESTRO", name = "Destruction" },
+}
+ns.Data.defaultSpec.WARLOCK = "AFF"
+ns.Data.rules.WARLOCK = {
+    common = {
+        ["Curse of Weakness"] = "skip",
+        ["Fear"] = 2,
+        ["Create Healthstone"] = 1,
+        ["Health Funnel"] = "skip",
+        ["Curse of Recklessness"] = 1,
+        ["Create Soulstone"] = { [1] = true, [2] = true, [4] = true, [5] = true },
+        ["Searing Pain"] = "skip",
+        ["Curse of the Elements"] = { [1] = true, [3] = true, [4] = true },
+        ["Rain of Fire"] = { [1] = true, [4] = true },
+        ["Demonic Sacrifice"] = "skip",
+        ["Ritual of Summoning"] = "skip",
+        ["Shadowburn"] = "skip",
+        ["Eye of Kilrogg"] = "skip",
+        ["Drain Mana"] = "skip",
+        ["Sense Demons"] = "skip",
+        ["Conflagrate"] = "skip",
+        ["Curse of Exhaustion"] = "skip",
+        ["Fel Domination"] = "skip",
+        ["Curse of Tongues"] = "skip",
+        ["Detect Invisibility"] = "skip",
+        ["Create Firestone"] = 1,
+        ["Banish"] = "skip",
+        ["Bane of Havoc"] = "skip",
+        ["Soul Link"] = "skip",
+        ["Subjugate Demon"] = "skip",
+        ["Howl of Terror"] = "skip",
+        ["Incinerate"] = "skip",
+        ["Soul Fire"] = "skip",
+    },
+}
+ns.Data.specs.WARRIOR = {
+    { key = "ARMS", name = "Arms" },
+    { key = "FURY", name = "Fury" },
+    { key = "PROT", name = "Protection" },
+}
+ns.Data.defaultSpec.WARRIOR = "ARMS"
+ns.Data.rules.WARRIOR = {
+    common = {
+        ["Heroic Strike"] = 4,
+        ["Charge"] = 1,
+        ["Hamstring"] = 1,
+        ["Shield Bash"] = 1,
+        ["Mocking Blow"] = "skip",
+        ["Cleave"] = { [1] = true, [4] = true, [5] = true },
+        ["Slam"] = "skip",
+        ["Challenging Shout"] = "skip",
+        ["Intercept"] = 1,
+        ["Pummel"] = 1,
+    },
+}
+
 -- Things other trainers teach that are never class spells: hunter pet skills
 -- (Beast Training), riding, and weapon skills. Used as a backup check so the
 -- panel stays closed at those trainers if their title can't be read.
@@ -145,3 +407,9 @@ for _, n in ipairs({
     "Bows", "Guns", "Crossbows", "Thrown", "Wands",
 }) do notClass[n] = true end
 ns.Data.notClassSpells = notClass
+
+-- Pet skill names that some classes also learn from their own trainer.
+ns.Data.sharedNames = {
+    DRUID = { Growl = true, Cower = true, Claw = true, Dash = true, Prowl = true },
+    WARRIOR = { Charge = true },
+}

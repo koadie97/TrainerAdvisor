@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.7.2)
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.8.0)
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -35,7 +35,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 | Command | What it does |
 | --- | --- |
 | `/ta` | Show the list of commands |
-| `/ta spec mm` | Use one spec's list: `bm`, `mm` or `sv` (hunter), `holy`, `prot` or `ret` (paladin) |
+| `/ta spec mm` | Use one spec's list (type `/ta` to see your class's spec names), or `/ta spec auto` to follow your talents |
 | `/ta spec auto` | Follow your talents again |
 | `/ta reset` | Undo every tag you flipped |
 | `/ta attach` | Move the panel back next to the trainer |
@@ -46,7 +46,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 
 ## Classes
 
-The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **Hunter** and **Paladin**. A few spec exceptions keep your own spec's key spells on Train: Survival's melee attacks, Marksmanship's Sniper Shot and Trueshot Aura, Holy's Holy Shock and Protection's Holy Shield.
+The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **all nine classes**: Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock and Warrior. A few spec exceptions keep your own spec's key spells on Train: Survival's melee attacks, Marksmanship's Sniper Shot and Trueshot Aura, Holy's Holy Shock and Protection's Holy Shield.
 
 Other classes see every spell as Train until lists are added in `Data.lua`.
 
