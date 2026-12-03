@@ -95,6 +95,7 @@ specBtn:SetScript("OnLeave", GameTooltip_Hide)
 -- Rows ------------------------------------------------------------------
 
 local rows = {}
+local order -- display order, kept while the panel is open
 
 local function RowTagOnClick(self)
     ns.ToggleSpell(self.spellName, self.rank)
@@ -247,11 +248,32 @@ function ns.Refresh()
     end
 
     local list = ns.Scan()
-    -- Show Train spells first so the ones you'll buy are always visible.
+
+    -- Train spells first, so the ones you'll buy are easy to see. The order is
+    -- kept while you flip tags (rows never jump), and is worked out again only
+    -- when the trainer's list itself changes, such as after buying.
+    local keys, byKey = {}, {}
+    for _, sp in ipairs(list) do
+        local k = sp.name .. "#" .. sp.rank
+        keys[#keys + 1] = k
+        byKey[k] = sp
+    end
+    local sameSet = order and #order == #keys
+    if sameSet then
+        for _, k in ipairs(order) do if not byKey[k] then sameSet = false break end end
+    end
+    if not sameSet then
+        order = {}
+        for _, sp in ipairs(list) do if sp.decision == "train" then order[#order + 1] = sp.name .. "#" .. sp.rank end end
+        for _, sp in ipairs(list) do if sp.decision ~= "train" then order[#order + 1] = sp.name .. "#" .. sp.rank end end
+    end
     local display = {}
-    for _, sp in ipairs(list) do if sp.decision == "train" then display[#display + 1] = sp end end
-    for _, sp in ipairs(list) do if sp.decision ~= "train" then display[#display + 1] = sp end end
-    local shown = math.min(#display, MAX_ROWS)
+    for _, k in ipairs(order) do display[#display + 1] = byKey[k] end
+
+    -- As many rows as fit on the screen.
+    local screenH = (UIParent.GetHeight and UIParent:GetHeight()) or 0
+    local maxRows = math.max(MAX_ROWS, math.floor((screenH - 220) / ROW_H))
+    local shown = math.min(#display, maxRows)
     local y = -58
 
     for i = 1, shown do
@@ -289,8 +311,8 @@ function ns.Refresh()
     else
         emptyText:Hide()
     end
-    if #list > MAX_ROWS then
-        moreText:SetText(("%d more will show after you learn some of these."):format(#list - MAX_ROWS))
+    if #list > shown then
+        moreText:SetText(("%d more will show after you learn some of these."):format(#list - shown))
         moreText:SetPoint("TOPLEFT", 12, y - 4)
         moreText:Show()
         y = y - 20
@@ -359,6 +381,7 @@ function ns.Refresh()
 end
 
 function ns.Show()
+    order = nil
     Place()
     panel:Show()
     ns.Refresh()
