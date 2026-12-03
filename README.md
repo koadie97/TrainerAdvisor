@@ -49,9 +49,3 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 ## Classes
 
 The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **all nine classes**: Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock and Warrior. A few spec exceptions keep your own spec's key spells on Train: Survival's melee attacks, Marksmanship's Sniper Shot and Trueshot Aura, Holy's Holy Shock and Protection's Holy Shield.
-
-Other classes see every spell as Train until lists are added in `Data.lua`.
-
-## Works with other UI addons
-
-Trainer Advisor never changes, moves or hides Blizzard's trainer window. It reads the trainer through the game's API and draws its own small panel, so it works alongside EllesmereUI, ElvUI or any other UI addon. It doesn't use the internet or read files on your computer.
