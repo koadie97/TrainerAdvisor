@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.6.3)
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.6.4)
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -25,7 +25,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 
 
 - Talk to your class trainer. The panel opens beside the trainer window.
-- Click a spell's row (or its Train/Skip tag) to flip it. Your choice is saved for that character. Train spells are listed first.
+- Click a spell's row (or its Train/Skip tag) to flip it. Your choice is saved for that character. Train spells are listed first. The list shows 14 spells; scroll with your mouse wheel to see the rest.
 - Click **Learn recommended** to buy every spell marked Train. The panel asks you to confirm the number of spells and the cost first, and warns you if your gold won't cover all of them.
 - The panel shows your gold under the costs. The recommended cost turns red if you're short.
 - Click the Spec line to choose a spec's list, or to follow your talents again.

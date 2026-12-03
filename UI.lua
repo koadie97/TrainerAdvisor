@@ -6,6 +6,7 @@ local _, ns = ...
 
 local WIDTH = 300
 local ROW_H = 34
+local VISIBLE_ROWS = 14
 
 local COLOR_TRAIN = { 0.35, 0.85, 0.35 }
 local COLOR_SKIP  = { 0.95, 0.75, 0.25 }
@@ -93,8 +94,8 @@ specBtn:SetScript("OnLeave", GameTooltip_Hide)
 
 -- Rows ------------------------------------------------------------------
 
--- Row area. Every spell gets a row; this area only scrolls (mouse wheel)
--- when the list is taller than the screen.
+-- Row area. Every spell gets a row; 14 are visible and the rest scroll
+-- into view with the mouse wheel.
 local rowArea = CreateFrame("ScrollFrame", nil, panel)
 local rowContent = CreateFrame("Frame", nil, rowArea)
 rowContent:SetSize(WIDTH - 20, 1)
@@ -282,13 +283,9 @@ function ns.Refresh()
     local display = {}
     for _, k in ipairs(order) do display[#display + 1] = byKey[k] end
 
-    -- Every spell gets a row.
+    -- Every spell gets a row. Up to 14 are visible; scroll for the rest.
     local contentH = #display * ROW_H
-    local screenH = (UIParent.GetHeight and UIParent:GetHeight()) or 0
-    local areaH = contentH
-    if screenH > 0 then
-        areaH = math.min(contentH, math.max(ROW_H * 6, screenH - 260))
-    end
+    local areaH = math.min(contentH, VISIBLE_ROWS * ROW_H)
     rowArea:ClearAllPoints()
     rowArea:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -58)
     rowArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10, -58)
@@ -335,7 +332,7 @@ function ns.Refresh()
         emptyText:Hide()
     end
     if contentH > areaH then
-        moreText:SetText(("Scroll to see all %d spells."):format(#display))
+        moreText:SetText(("Scroll with your mouse wheel to see all %d spells."):format(#display))
         moreText:SetPoint("TOPLEFT", 12, y - 4)
         moreText:Show()
         y = y - 20
@@ -405,6 +402,7 @@ end
 
 function ns.Show()
     order = nil
+    rowArea:SetVerticalScroll(0)
     Place()
     panel:Show()
     ns.Refresh()

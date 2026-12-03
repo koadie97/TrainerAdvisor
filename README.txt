@@ -1,4 +1,4 @@
-TRAINER ADVISOR  v0.6.3  (WoW Forever)
+TRAINER ADVISOR  v0.6.4  (WoW Forever)
 =======================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,
@@ -22,7 +22,8 @@ USE
 ---
 - Talk to your class trainer. The panel opens beside the trainer window.
 - Click a spell's row (or its Train/Skip tag) to flip it. Your choice is
-  saved for that character. Train spells are listed first.
+  saved for that character. Train spells are listed first. The list shows
+  14 spells; scroll with your mouse wheel to see the rest.
 - Click "Learn recommended" to buy every spell marked Train. The panel asks
   you to confirm the number of spells and the cost first, and warns you if
   your gold won't cover all of them. The panel shows your gold too, and the
