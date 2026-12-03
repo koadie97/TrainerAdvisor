@@ -4,9 +4,12 @@
 
 local addonName, ns = ...
 
+-- Written into the code too, because the game only re-reads the .toc
+-- (where the version also lives) on a full restart, not on /reload.
+-- This way /ta version always shows the code that is actually running.
+ns.CODE_VERSION = "0.7.2"
 function ns.Version()
-    local v = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
-    return v or "?"
+    return ns.CODE_VERSION
 end
 
 local page = CreateFrame("Frame", "TrainerAdvisorOptions")
