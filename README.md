@@ -48,4 +48,4 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 
 ## Classes
 
-The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **all nine classes**: Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock and Warrior. A few spec exceptions keep your own spec's key spells on Train: Survival's melee attacks, Marksmanship's Sniper Shot and Trueshot Aura, Holy's Holy Shock and Protection's Holy Shield.
+The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **all nine classes**: Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock and Warrior.
