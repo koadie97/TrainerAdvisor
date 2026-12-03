@@ -536,6 +536,7 @@ local function GripUpdate(self)
     if w ~= c.width or r ~= c.rows then
         c.width, c.rows = w, r
         ns.Refresh()
+        if ns.RefreshOptions then ns.RefreshOptions() end
     end
 end
 
@@ -579,9 +580,36 @@ function ns.SetLocked(on)
     if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
+-- Size presets, used by the minimap menu and the settings page.
+ns.SIZE_PRESETS = {
+    { name = "Small", width = 260, rows = 10 },
+    { name = "Normal", width = DEFAULT_WIDTH, rows = DEFAULT_ROWS },
+    { name = "Large", width = 380, rows = 20 },
+}
+ns.SIZE_LIMITS = { minWidth = MIN_WIDTH, maxWidth = MAX_WIDTH, minRows = MIN_ROWS, maxRows = MAX_ROWS }
+
+function ns.GetSize() return Width(), VisibleRows() end
+
+function ns.SetSize(w, rows)
+    TrainerAdvisorCharDB.width = Clamp(w or Width(), MIN_WIDTH, MAX_WIDTH)
+    TrainerAdvisorCharDB.rows = Clamp(rows or VisibleRows(), MIN_ROWS, MAX_ROWS)
+    if ns.Refresh then ns.Refresh() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
+end
+
+-- The preset matching the current size, if any.
+function ns.CurrentPreset()
+    local w, r = Width(), VisibleRows()
+    for _, p in ipairs(ns.SIZE_PRESETS) do
+        if p.width == w and p.rows == r then return p.name end
+    end
+    return nil
+end
+
 function ns.ResetSize()
     TrainerAdvisorCharDB.width, TrainerAdvisorCharDB.rows = nil, nil
     if ns.Refresh then ns.Refresh() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
 function ns.Show()

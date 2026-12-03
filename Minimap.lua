@@ -161,6 +161,20 @@ function ns.BuildMenu()
         text = Check(c.locked) .. "Lock the panel (no moving or resizing)",
         action = function() ns.SetLocked(not c.locked) end,
     }
+    list[#list + 1] = { header = "Panel size" }
+    local current = ns.CurrentPreset and ns.CurrentPreset()
+    for _, p in ipairs(ns.SIZE_PRESETS or {}) do
+        list[#list + 1] = {
+            text = Check(current == p.name) .. ("%s (%d spells shown)"):format(p.name, p.rows),
+            action = function() ns.SetSize(p.width, p.rows) end,
+        }
+    end
+    if not current then
+        list[#list + 1] = {
+            text = Check(true) .. "Custom (set by dragging the corner)",
+            action = function() end,
+        }
+    end
     if specs then
         list[#list + 1] = { header = "Which list to use" }
         list[#list + 1] = {
@@ -189,14 +203,6 @@ function ns.BuildMenu()
         action = function()
             c.position = nil
             ns.Print("The panel will open next to the trainer again.")
-        end,
-    }
-    list[#list + 1] = {
-        text = "Reset the panel size",
-        closes = true,
-        action = function()
-            ns.ResetSize()
-            ns.Print("The panel is back to its normal size.")
         end,
     }
     list[#list + 1] = {

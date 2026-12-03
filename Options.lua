@@ -7,7 +7,7 @@ local addonName, ns = ...
 -- Written into the code too, because the game only re-reads the .toc
 -- (where the version also lives) on a full restart, not on /reload.
 -- This way /ta version always shows the code that is actually running.
-ns.CODE_VERSION = "0.9.0"
+ns.CODE_VERSION = "0.9.1"
 function ns.Version()
     return ns.CODE_VERSION
 end
@@ -50,7 +50,7 @@ local function Check(label, get, set)
         ns.RefreshOptions()
         if ns.Refresh then ns.Refresh() end
     end)
-    y = y - 30
+    y = y - 26
     return cb
 end
 
@@ -84,6 +84,54 @@ checks[#checks + 1] = Check("Show the minimap button",
     function(on) if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(on) end end)
 
 y = y - 8
+Header("Panel size")
+local sizeNote = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+sizeNote:SetPoint("TOPLEFT", 22, y + 6)
+local presetButtons = {}
+y = y - 14
+do
+    local x = 20
+    for _, p in ipairs(ns.SIZE_PRESETS or {}) do
+        local b = Button(p.name, function() ns.SetSize(p.width, p.rows) end, x)
+        b:SetSize(100, 24)
+        b.preset = p
+        presetButtons[#presetButtons + 1] = b
+        x = x + 108
+    end
+end
+y = y - 34
+
+-- A value with - and + buttons beside it.
+local function Stepper(label, get, step, set)
+    local text = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    text:SetPoint("TOPLEFT", 22, y - 4)
+    text:SetWidth(160)
+    text:SetJustifyH("LEFT")
+    local minus = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    minus:SetSize(28, 22)
+    minus:SetPoint("TOPLEFT", 190, y)
+    minus:SetText("-")
+    local plus = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    plus:SetSize(28, 22)
+    plus:SetPoint("LEFT", minus, "RIGHT", 4, 0)
+    plus:SetText("+")
+    minus:SetScript("OnClick", function() set(get() - step) end)
+    plus:SetScript("OnClick", function() set(get() + step) end)
+    y = y - 28
+    return { text = text, label = label, get = get, minus = minus, plus = plus }
+end
+
+local steppers = {
+    Stepper("Width",
+        function() return (ns.GetSize()) end, 20,
+        function(v) ns.SetSize(v, nil) end),
+    Stepper("Spells shown",
+        function() return select(2, ns.GetSize()) end, 1,
+        function(v) ns.SetSize(nil, v) end),
+}
+ns.optionSteppers = steppers
+
+y = y - 8
 Header("Which list to use")
 local specNote = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 specNote:SetPoint("TOPLEFT", 22, y + 6)
@@ -112,7 +160,7 @@ local function BuildSpecChoices()
     end
 end
 
-local resetY = specTop - 5 * 30 - 16
+local resetY = specTop - 4 * 26 - 20
 local function PlaceButtons()
     y = resetY
     Header("Reset")
@@ -124,11 +172,6 @@ local function PlaceButtons()
         TrainerAdvisorCharDB.position = nil
         ns.Print("The panel will open next to the trainer again.")
     end, 290)
-    y = y - 30
-    Button("Reset the panel size", function()
-        ns.ResetSize()
-        ns.Print("The panel is back to its normal size.")
-    end)
     y = y - 40
     local help = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     help:SetPoint("TOPLEFT", 16, y)
@@ -142,6 +185,18 @@ function ns.RefreshOptions()
     version:SetText("Version " .. ns.Version())
     for _, cb in ipairs(checks) do cb:SetChecked(cb.get() and true or false) end
     for _, cb in ipairs(specChecks) do cb:SetChecked(cb.get() and true or false) end
+    if ns.GetSize then
+        local w, r = ns.GetSize()
+        local L = ns.SIZE_LIMITS
+        local vals = { w, r }
+        for i, st in ipairs(steppers) do
+            st.text:SetText(st.label .. ": " .. vals[i])
+        end
+        steppers[1].minus:SetEnabled(w > L.minWidth); steppers[1].plus:SetEnabled(w < L.maxWidth)
+        steppers[2].minus:SetEnabled(r > L.minRows); steppers[2].plus:SetEnabled(r < L.maxRows)
+        local current = ns.CurrentPreset()
+        sizeNote:SetText(current and ("Using: " .. current) or "Using: Custom (you can also drag the panel's bottom-right corner)")
+    end
     local _, specName, isAuto = ns.GetSpec()
     if specName then
         specNote:SetText("Using: " .. specName .. (isAuto and " (from your talents)" or " (chosen by you)"))
