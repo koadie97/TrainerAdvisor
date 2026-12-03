@@ -101,10 +101,83 @@ local rowContent = CreateFrame("Frame", nil, rowArea)
 rowContent:SetSize(WIDTH - 20, 1)
 rowArea:SetScrollChild(rowContent)
 rowArea:EnableMouseWheel(true)
+
+-- Scroll bar, shown only when there are more spells than fit. Our own
+-- frames, so it looks the same under any UI addon.
+local SCROLLBAR_W = 8
+local track = CreateFrame("Button", nil, panel)
+track:SetWidth(SCROLLBAR_W)
+track:Hide()
+track.bg = track:CreateTexture(nil, "BACKGROUND")
+track.bg:SetAllPoints()
+track.bg:SetColorTexture(1, 1, 1, 0.08)
+local thumb = CreateFrame("Button", nil, track)
+thumb:SetWidth(SCROLLBAR_W)
+thumb.tex = thumb:CreateTexture(nil, "ARTWORK")
+thumb.tex:SetAllPoints()
+thumb.tex:SetColorTexture(1, 0.82, 0, 0.7)
+thumb:SetScript("OnEnter", function(self) self.tex:SetColorTexture(1, 0.9, 0.3, 1) end)
+thumb:SetScript("OnLeave", function(self) self.tex:SetColorTexture(1, 0.82, 0, 0.7) end)
+ns.scrollTrack, ns.scrollThumb = track, thumb
+
+local function MaxScroll()
+    return math.max(0, (rowContent:GetHeight() or 0) - (rowArea:GetHeight() or 0))
+end
+
+-- Size and place the thumb to match the list's scroll position.
+local function UpdateThumb()
+    local maxScroll = MaxScroll()
+    local trackH = track:GetHeight() or 0
+    if maxScroll <= 0 or trackH <= 0 then return end
+    local viewH = rowArea:GetHeight() or 0
+    local thumbH = math.max(20, trackH * viewH / (viewH + maxScroll))
+    thumb:SetHeight(thumbH)
+    local frac = (rowArea:GetVerticalScroll() or 0) / maxScroll
+    thumb:ClearAllPoints()
+    thumb:SetPoint("TOP", track, "TOP", 0, -frac * (trackH - thumbH))
+end
+ns.UpdateScrollThumb = UpdateThumb
+
+local function SetScroll(v)
+    rowArea:SetVerticalScroll(math.max(0, math.min(v, MaxScroll())))
+    UpdateThumb()
+end
+ns.SetListScroll = SetScroll
+
 rowArea:SetScript("OnMouseWheel", function(self, delta)
-    local maxScroll = math.max(0, (rowContent:GetHeight() or 0) - (self:GetHeight() or 0))
-    local v = (self:GetVerticalScroll() or 0) - delta * ROW_H * 2
-    self:SetVerticalScroll(math.max(0, math.min(v, maxScroll)))
+    SetScroll((self:GetVerticalScroll() or 0) - delta * ROW_H * 2)
+end)
+track:EnableMouseWheel(true)
+track:SetScript("OnMouseWheel", function(_, delta)
+    SetScroll((rowArea:GetVerticalScroll() or 0) - delta * ROW_H * 2)
+end)
+
+-- Scroll position for a cursor height on the track.
+local function ScrollAtCursor(grabOffset)
+    local _, cy = GetCursorPosition()
+    cy = cy / (track:GetEffectiveScale() or 1)
+    local top = track:GetTop() or 0
+    local trackH = track:GetHeight() or 1
+    local thumbH = thumb:GetHeight() or 0
+    local room = math.max(1, trackH - thumbH)
+    local frac = (top - cy - grabOffset) / room
+    return math.max(0, math.min(frac, 1)) * MaxScroll()
+end
+
+-- Drag the thumb.
+thumb:RegisterForDrag("LeftButton")
+thumb:SetScript("OnMouseDown", function(self)
+    local _, cy = GetCursorPosition()
+    cy = cy / (track:GetEffectiveScale() or 1)
+    self.grab = (self:GetTop() or cy) - cy
+    self:SetScript("OnUpdate", function(me) SetScroll(ScrollAtCursor(me.grab or 0)) end)
+end)
+thumb:SetScript("OnMouseUp", function(self) self:SetScript("OnUpdate", nil) end)
+thumb:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
+
+-- Click the track to jump there.
+track:SetScript("OnClick", function()
+    SetScroll(ScrollAtCursor((thumb:GetHeight() or 0) / 2))
 end)
 
 local rows = {}
@@ -271,13 +344,25 @@ function ns.Refresh()
     -- Every spell gets a row. Up to 14 are visible; scroll for the rest.
     local contentH = #display * ROW_H
     local areaH = math.min(contentH, VISIBLE_ROWS * ROW_H)
+    local scrolls = contentH > areaH
+    local barRoom = scrolls and (SCROLLBAR_W + 4) or 0
     rowArea:ClearAllPoints()
     rowArea:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -58)
-    rowArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10, -58)
+    rowArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10 - barRoom, -58)
     rowArea:SetHeight(math.max(areaH, 1))
+    rowContent:SetWidth(WIDTH - 20 - barRoom)
     rowContent:SetHeight(math.max(contentH, 1))
     local maxScroll = math.max(0, contentH - areaH)
     if (rowArea:GetVerticalScroll() or 0) > maxScroll then rowArea:SetVerticalScroll(maxScroll) end
+    if scrolls then
+        track:ClearAllPoints()
+        track:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -8, -58)
+        track:SetHeight(areaH)
+        track:Show()
+        UpdateThumb()
+    else
+        track:Hide()
+    end
 
     local ry = 0
     for i = 1, #display do
@@ -317,7 +402,7 @@ function ns.Refresh()
         emptyText:Hide()
     end
     if contentH > areaH then
-        moreText:SetText(("Scroll with your mouse wheel to see all %d spells."):format(#display))
+        moreText:SetText(("Scroll or drag the bar to see all %d spells."):format(#display))
         moreText:SetPoint("TOPLEFT", 12, y - 4)
         moreText:Show()
         y = y - 20
@@ -387,6 +472,7 @@ end
 
 function ns.Show()
     rowArea:SetVerticalScroll(0)
+    UpdateThumb()
     Place()
     panel:Show()
     ns.Refresh()
