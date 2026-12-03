@@ -7,7 +7,7 @@ local addonName, ns = ...
 -- Written into the code too, because the game only re-reads the .toc
 -- (where the version also lives) on a full restart, not on /reload.
 -- This way /ta version always shows the code that is actually running.
-ns.CODE_VERSION = "0.8.1"
+ns.CODE_VERSION = "0.9.0"
 function ns.Version()
     return ns.CODE_VERSION
 end
@@ -76,6 +76,9 @@ checks[#checks + 1] = Check("Show the panel at class trainers",
         TrainerAdvisorCharDB.enabled = on
         if not on and ns.Hide then ns.Hide() end
     end)
+checks[#checks + 1] = Check("Lock the panel (no moving or resizing)",
+    function() return TrainerAdvisorCharDB.locked end,
+    function(on) ns.SetLocked(on) end)
 checks[#checks + 1] = Check("Show the minimap button",
     function() return not (TrainerAdvisorDB.minimap and TrainerAdvisorDB.minimap.hide) end,
     function(on) if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(on) end end)
@@ -121,6 +124,11 @@ local function PlaceButtons()
         TrainerAdvisorCharDB.position = nil
         ns.Print("The panel will open next to the trainer again.")
     end, 290)
+    y = y - 30
+    Button("Reset the panel size", function()
+        ns.ResetSize()
+        ns.Print("The panel is back to its normal size.")
+    end)
     y = y - 40
     local help = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     help:SetPoint("TOPLEFT", 16, y)

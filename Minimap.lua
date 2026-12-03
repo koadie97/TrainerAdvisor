@@ -157,6 +157,10 @@ function ns.BuildMenu()
             if not c.enabled and ns.Hide then ns.Hide() end
         end,
     }
+    list[#list + 1] = {
+        text = Check(c.locked) .. "Lock the panel (no moving or resizing)",
+        action = function() ns.SetLocked(not c.locked) end,
+    }
     if specs then
         list[#list + 1] = { header = "Which list to use" }
         list[#list + 1] = {
@@ -185,6 +189,14 @@ function ns.BuildMenu()
         action = function()
             c.position = nil
             ns.Print("The panel will open next to the trainer again.")
+        end,
+    }
+    list[#list + 1] = {
+        text = "Reset the panel size",
+        closes = true,
+        action = function()
+            ns.ResetSize()
+            ns.Print("The panel is back to its normal size.")
         end,
     }
     list[#list + 1] = {

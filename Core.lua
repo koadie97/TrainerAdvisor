@@ -531,6 +531,15 @@ SlashCmdList.TRAINERADVISOR = function(msg)
     elseif cmd == "version" then
         Print("Version " .. (ns.Version and ns.Version() or "?"))
         return
+    elseif cmd == "lock" then
+        if ns.SetLocked then ns.SetLocked(true) end
+        Print("Panel locked. Type /ta unlock to move or resize it again.")
+    elseif cmd == "unlock" then
+        if ns.SetLocked then ns.SetLocked(false) end
+        Print("Panel unlocked. Drag the title to move it, and the bottom-right corner to resize it.")
+    elseif cmd == "size" then
+        if ns.ResetSize then ns.ResetSize() end
+        Print("The panel is back to its normal size.")
     elseif cmd == "off" then
         c.enabled = false
         if ns.Hide then ns.Hide() end
@@ -550,6 +559,8 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         Print("/ta attach - move the panel back next to the trainer")
         Print("/ta on or /ta off - show or hide the panel")
         Print("/ta minimap - show or hide the minimap button")
+        Print("/ta lock or /ta unlock - stop or allow moving and resizing the panel")
+        Print("/ta size - put the panel back to its normal size")
         Print("Click a Train or Skip tag to flip it. Drag the panel's title to move it.")
     end
     if ns.Refresh then ns.Refresh() end

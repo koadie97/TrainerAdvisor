@@ -30,6 +30,8 @@ USE
   cost turns red if you're short.
 - Click the Spec line to choose a spec's list, or to follow your talents again.
 - Drag the panel's title to move it. /ta attach snaps it back.
+- Drag the bottom-right corner to resize it. Click Unlocked/Locked in
+  the title bar to lock it in place.
 
 - Click the minimap button (a book icon) for settings: turn the panel on or
   off, choose a spec's list, undo flipped tags, or move the panel back.
@@ -44,6 +46,8 @@ Commands:
   /ta attach       move the panel back next to the trainer
   /ta off, /ta on  hide or show the panel
   /ta minimap      show or hide the minimap button
+  /ta lock         stop the panel moving or resizing (/ta unlock)
+  /ta size         put the panel back to its normal size
   /ta options      open the settings page (also under
                    Options > AddOns > Trainer Advisor)
   /ta version      show which version you have

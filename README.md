@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.8.1)
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.9.0)
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -41,6 +41,8 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 | `/ta attach` | Move the panel back next to the trainer |
 | `/ta off`, `/ta on` | Hide or show the panel |
 | `/ta minimap` | Show or hide the minimap button |
+| `/ta lock` / `/ta unlock` | Stop or allow moving and resizing the panel |
+| `/ta size` | Put the panel back to its normal size |
 | `/ta options` | Open the settings page (also in Options → AddOns → Trainer Advisor) |
 | `/ta version` | Show which version you have |
 

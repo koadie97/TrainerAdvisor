@@ -4,16 +4,28 @@
 
 local _, ns = ...
 
-local WIDTH = 300
 local ROW_H = 34
-local VISIBLE_ROWS = 14
+-- Default size, and the limits for resizing with the corner grip.
+local DEFAULT_WIDTH, MIN_WIDTH, MAX_WIDTH = 300, 260, 520
+local DEFAULT_ROWS, MIN_ROWS, MAX_ROWS = 14, 5, 30
+
+local function Clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
+local function Width()
+    local w = TrainerAdvisorCharDB and TrainerAdvisorCharDB.width
+    return Clamp(tonumber(w) or DEFAULT_WIDTH, MIN_WIDTH, MAX_WIDTH)
+end
+local function VisibleRows()
+    local r = TrainerAdvisorCharDB and TrainerAdvisorCharDB.rows
+    return Clamp(tonumber(r) or DEFAULT_ROWS, MIN_ROWS, MAX_ROWS)
+end
+local function Locked() return TrainerAdvisorCharDB and TrainerAdvisorCharDB.locked end
 
 local COLOR_TRAIN = { 0.35, 0.85, 0.35 }
 local COLOR_SKIP  = { 0.95, 0.75, 0.25 }
 
 local panel = CreateFrame("Frame", "TrainerAdvisorPanel", UIParent,
     BackdropTemplateMixin and "BackdropTemplate" or nil)
-panel:SetWidth(WIDTH)
+panel:SetWidth(DEFAULT_WIDTH)
 panel:SetFrameStrata("HIGH")
 panel:SetClampedToScreen(true)
 panel:SetMovable(true)
@@ -38,8 +50,14 @@ header:SetPoint("TOPRIGHT", -1, -1)
 header:SetHeight(28)
 header:EnableMouse(true)
 header:RegisterForDrag("LeftButton")
-header:SetScript("OnDragStart", function() panel:StartMoving() end)
+header:SetScript("OnDragStart", function()
+    if Locked() then return end
+    panel.moving = true
+    panel:StartMoving()
+end)
 header:SetScript("OnDragStop", function()
+    if not panel.moving then return end
+    panel.moving = nil
     panel:StopMovingOrSizing()
     local point, _, relPoint, x, y = panel:GetPoint(1)
     TrainerAdvisorCharDB.position = { point, relPoint, x, y }
@@ -56,6 +74,29 @@ local close = CreateFrame("Button", nil, header, "UIPanelCloseButton")
 close:SetSize(24, 24)
 close:SetPoint("RIGHT", -2, 0)
 close:SetScript("OnClick", function() panel:Hide() end)
+
+-- Lock button: when locked, the panel can't be moved or resized.
+local lockBtn = CreateFrame("Button", nil, header)
+lockBtn:SetSize(48, 18)
+lockBtn:SetPoint("RIGHT", close, "LEFT", -2, 0)
+lockBtn.text = lockBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+lockBtn.text:SetPoint("RIGHT")
+lockBtn:SetScript("OnClick", function()
+    ns.SetLocked(not Locked())
+end)
+lockBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    if Locked() then
+        GameTooltip:SetText("Locked")
+        GameTooltip:AddLine("Click to unlock, so you can drag the title to move the panel and the corner to resize it.", 1, 1, 1, true)
+    else
+        GameTooltip:SetText("Unlocked")
+        GameTooltip:AddLine("Drag the title to move the panel and the bottom-right corner to resize it. Click to lock it in place.", 1, 1, 1, true)
+    end
+    GameTooltip:Show()
+end)
+lockBtn:SetScript("OnLeave", GameTooltip_Hide)
+ns.lockBtn = lockBtn
 
 -- Spec button -------------------------------------------------------------
 
@@ -98,7 +139,7 @@ specBtn:SetScript("OnLeave", GameTooltip_Hide)
 -- into view with the mouse wheel.
 local rowArea = CreateFrame("ScrollFrame", nil, panel)
 local rowContent = CreateFrame("Frame", nil, rowArea)
-rowContent:SetSize(WIDTH - 20, 1)
+rowContent:SetSize(DEFAULT_WIDTH - 20, 1)
 rowArea:SetScrollChild(rowContent)
 rowArea:EnableMouseWheel(true)
 
@@ -343,14 +384,14 @@ function ns.Refresh()
 
     -- Every spell gets a row. Up to 14 are visible; scroll for the rest.
     local contentH = #display * ROW_H
-    local areaH = math.min(contentH, VISIBLE_ROWS * ROW_H)
+    local areaH = math.min(contentH, VisibleRows() * ROW_H)
     local scrolls = contentH > areaH
     local barRoom = scrolls and (SCROLLBAR_W + 4) or 0
     rowArea:ClearAllPoints()
     rowArea:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -58)
     rowArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10 - barRoom, -58)
     rowArea:SetHeight(math.max(areaH, 1))
-    rowContent:SetWidth(WIDTH - 20 - barRoom)
+    rowContent:SetWidth(Width() - 20 - barRoom)
     rowContent:SetHeight(math.max(contentH, 1))
     local maxScroll = math.max(0, contentH - areaH)
     if (rowArea:GetVerticalScroll() or 0) > maxScroll then rowArea:SetVerticalScroll(maxScroll) end
@@ -438,7 +479,7 @@ function ns.Refresh()
         learnBtn:Hide()
         confirmText:ClearAllPoints()
         confirmText:SetPoint("TOPLEFT", 12, y)
-        confirmText:SetWidth(WIDTH - 24)
+        confirmText:SetWidth(Width() - 24)
         confirmText:SetText(text)
         confirmText:Show()
         y = y - math.ceil(confirmText:GetStringHeight() or 28) - 10
@@ -467,7 +508,80 @@ function ns.Refresh()
         y = y - 34
     end
 
-    panel:SetHeight(-y)
+    panel:SetWidth(Width())
+    panel:SetHeight(-y + 4)
+    lockBtn.text:SetText(Locked() and "|cffff7f7fLocked|r" or "|cff9d9d9dUnlocked|r")
+    if Locked() then ns.grip:Hide() else ns.grip:Show() end
+end
+
+-- Resize grip (bottom-right corner). Dragging sideways changes the width;
+-- dragging up or down changes how many rows show before scrolling.
+local grip = CreateFrame("Button", nil, panel)
+grip:SetSize(14, 14)
+grip:SetPoint("BOTTOMRIGHT", -1, 1)
+grip:SetFrameLevel((panel:GetFrameLevel() or 1) + 10)
+grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+ns.grip = grip
+
+local function GripUpdate(self)
+    local cx, cy = GetCursorPosition()
+    local scale = panel:GetEffectiveScale() or 1
+    local dx = (cx - self.startX) / scale
+    local dy = (self.startY - cy) / scale
+    local c = TrainerAdvisorCharDB
+    local w = Clamp(math.floor(self.startW + dx + 0.5), MIN_WIDTH, MAX_WIDTH)
+    local r = Clamp(self.startRows + math.floor(dy / ROW_H + 0.5), MIN_ROWS, MAX_ROWS)
+    if w ~= c.width or r ~= c.rows then
+        c.width, c.rows = w, r
+        ns.Refresh()
+    end
+end
+
+grip:SetScript("OnMouseDown", function(self, button)
+    if button ~= "LeftButton" or Locked() then return end
+    -- Keep the top-left corner still while resizing.
+    local left, top = panel:GetLeft(), panel:GetTop()
+    if left and top then
+        panel:ClearAllPoints()
+        panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+    end
+    self.startX, self.startY = GetCursorPosition()
+    self.startW, self.startRows = Width(), VisibleRows()
+    self:SetScript("OnUpdate", GripUpdate)
+end)
+local function GripStop(self)
+    if not self:GetScript("OnUpdate") then return end
+    self:SetScript("OnUpdate", nil)
+    local left, top = panel:GetLeft(), panel:GetTop()
+    if left and top then
+        TrainerAdvisorCharDB.position = { "TOPLEFT", "BOTTOMLEFT", left, top }
+    end
+end
+grip:SetScript("OnMouseUp", GripStop)
+grip:SetScript("OnHide", GripStop)
+grip:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText("Drag to resize")
+    GameTooltip:AddLine("Sideways for width, up or down for how many spells show.", 1, 1, 1, true)
+    GameTooltip:Show()
+end)
+grip:SetScript("OnLeave", GameTooltip_Hide)
+
+function ns.SetLocked(on)
+    TrainerAdvisorCharDB.locked = on and true or nil
+    if on and panel.moving then
+        panel.moving = nil
+        panel:StopMovingOrSizing()
+    end
+    if ns.Refresh then ns.Refresh() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
+end
+
+function ns.ResetSize()
+    TrainerAdvisorCharDB.width, TrainerAdvisorCharDB.rows = nil, nil
+    if ns.Refresh then ns.Refresh() end
 end
 
 function ns.Show()
