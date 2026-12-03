@@ -108,7 +108,6 @@ rowArea:SetScript("OnMouseWheel", function(self, delta)
 end)
 
 local rows = {}
-local order -- display order, kept while the panel is open
 
 local function RowTagOnClick(self)
     ns.ToggleSpell(self.spellName, self.rank)
@@ -262,26 +261,12 @@ function ns.Refresh()
 
     local list = ns.Scan()
 
-    -- Train spells first, so the ones you'll buy are easy to see. The order is
-    -- kept while you flip tags (rows never jump), and is worked out again only
-    -- when the trainer's list itself changes, such as after buying.
-    local keys, byKey = {}, {}
-    for _, sp in ipairs(list) do
-        local k = sp.name .. "#" .. sp.rank
-        keys[#keys + 1] = k
-        byKey[k] = sp
-    end
-    local sameSet = order and #order == #keys
-    if sameSet then
-        for _, k in ipairs(order) do if not byKey[k] then sameSet = false break end end
-    end
-    if not sameSet then
-        order = {}
-        for _, sp in ipairs(list) do if sp.decision == "train" then order[#order + 1] = sp.name .. "#" .. sp.rank end end
-        for _, sp in ipairs(list) do if sp.decision ~= "train" then order[#order + 1] = sp.name .. "#" .. sp.rank end end
-    end
+    -- Train spells first, then Skip, each in the trainer's own order. This is
+    -- worked out on every refresh, so a flipped tag moves to its group straight
+    -- away (you can scroll to it).
     local display = {}
-    for _, k in ipairs(order) do display[#display + 1] = byKey[k] end
+    for _, sp in ipairs(list) do if sp.decision == "train" then display[#display + 1] = sp end end
+    for _, sp in ipairs(list) do if sp.decision ~= "train" then display[#display + 1] = sp end end
 
     -- Every spell gets a row. Up to 14 are visible; scroll for the rest.
     local contentH = #display * ROW_H
@@ -401,7 +386,6 @@ function ns.Refresh()
 end
 
 function ns.Show()
-    order = nil
     rowArea:SetVerticalScroll(0)
     Place()
     panel:Show()
