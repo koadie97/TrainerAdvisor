@@ -77,7 +77,12 @@ Turn on error messages first by typing:  /console scriptErrors 1
 7. Copy any red error text and send it back with your answers.
 
 The Train and Skip picks follow Method.gg's Recommended Leveling Spells
-for all nine classes. A few spec exceptions keep your own spec's key
-spells on Train for hunters and paladins: Survival's melee attacks,
-Marksmanship's Sniper Shot and Trueshot Aura, Holy's Holy Shock and
-Protection's Holy Shield.
+for all nine classes. Each spec also keeps its own talent spells on
+Train at every rank, such as Moonkin Form for Balance druids or Mind
+Flay for Shadow priests.
+
+SEE A WRONG TRAIN OR SKIP TAG?
+Only Hunter and Paladin have been tested in game so far, so reports
+from other classes help a lot. Please report it on CurseForge or at
+https://github.com/koadie97/TrainerAdvisor/issues with your class,
+spec, level, the spell and rank, and which tag you expected.

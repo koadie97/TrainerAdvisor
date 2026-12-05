@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.9.1, see [what changed](CHANGELOG.md))
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.11.1, see [what changed](CHANGELOG.md))
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -51,3 +51,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 ## Classes
 
 The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **all nine classes**: Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock and Warrior.
+
+Each spec also keeps its own talent spells on Train at every rank, such as Moonkin Form for Balance druids or Mind Flay for Shadow priests.
+
+**See a wrong Train or Skip tag?** Only Hunter and Paladin have been tested in game so far, so reports from other classes help a lot. [Open an issue](https://github.com/koadie97/TrainerAdvisor/issues/new) or leave a comment with your class, spec, level, the spell and rank, and which tag you expected.
