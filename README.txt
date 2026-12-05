@@ -44,6 +44,8 @@ Commands:
   /ta spec mm      use one spec's list (type /ta to see your
                    class's spec names)
   /ta spec auto    follow your talents again
+  /ta next         list the recommended spells waiting at your
+                   trainer (/ta next off stops the level-up line)
   /ta reset        undo every tag you flipped
   /ta attach       move the panel back next to the trainer
   /ta off, /ta on  hide or show the panel

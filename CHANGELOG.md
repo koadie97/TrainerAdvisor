@@ -2,6 +2,13 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.11.0 (2026-12-05)
+- Away from the trainer, Trainer Advisor now remembers your class trainer's list from your last visit, including spells you're still too low for.
+- When you level up, one chat line says how many recommended spells are waiting, what they cost, and whether you can afford them.
+- The minimap button's tooltip shows the same, plus the next level that unlocks more.
+- New command `/ta next` lists each waiting spell with its cost. `/ta next off` stops the level-up line (also a tick box in the minimap menu).
+- Visit your class trainer once after updating so the list gets saved.
+
 ## v0.10.0 (2026-12-05)
 - Pick your own spells: tick the box beside any spell, then press **Learn picked** to buy only those. Works for Train and Skip spells alike.
 - A Picked cost line shows what the ticked spells add up to, and **Clear** unticks them all.

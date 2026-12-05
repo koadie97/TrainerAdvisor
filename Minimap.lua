@@ -92,6 +92,29 @@ button:SetScript("OnEnter", function(self)
     local on = TrainerAdvisorCharDB and TrainerAdvisorCharDB.enabled
     GameTooltip:AddLine("Panel: " .. (on and "|cff5ad95aOn|r" or "|cffff5555Off|r"), 1, 1, 1)
     GameTooltip:AddLine("Spec: " .. SpecLine(), 1, 1, 1)
+    if ns.Data.specs[select(2, UnitClass("player"))] then
+        if not ns.HasSnapshot() then
+            GameTooltip:AddLine("Visit your class trainer to see what's waiting.", 0.7, 0.7, 0.7, true)
+        else
+            local waiting, cost, nextLevel, nextCount = ns.Waiting()
+            if #waiting == 0 then
+                GameTooltip:AddLine("Waiting at trainer: nothing", 1, 1, 1)
+            else
+                local text, canAfford = ns.AffordText(waiting, cost)
+                GameTooltip:AddLine(("Waiting at trainer: %s, %s"):format(ns.Plural(#waiting, "spell"),
+                    ns.FormatMoney(cost)), 1, 1, 1)
+                if canAfford then
+                    GameTooltip:AddLine(text, 0.35, 0.85, 0.35, true)
+                else
+                    GameTooltip:AddLine(text, 1, 0.33, 0.33, true)
+                end
+            end
+            if nextLevel then
+                GameTooltip:AddLine(("Next: %s at level %d"):format(ns.Plural(nextCount, "spell"), nextLevel),
+                    0.7, 0.7, 0.7)
+            end
+        end
+    end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine("Click for settings. Drag to move this button.", 0.7, 0.7, 0.7)
     GameTooltip:Show()
@@ -160,6 +183,10 @@ function ns.BuildMenu()
     list[#list + 1] = {
         text = Check(c.locked) .. "Lock the panel (no moving or resizing)",
         action = function() ns.SetLocked(not c.locked) end,
+    }
+    list[#list + 1] = {
+        text = Check(c.levelUpSummary ~= false) .. "Say what's waiting when I level up",
+        action = function() c.levelUpSummary = not (c.levelUpSummary ~= false) end,
     }
     list[#list + 1] = { header = "Panel size" }
     local current = ns.CurrentPreset and ns.CurrentPreset()

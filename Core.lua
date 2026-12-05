@@ -27,6 +27,8 @@ local function InitDB()
     c.specOverride = c.specOverride   -- nil = auto
     c.position = c.position           -- nil = attach to trainer window
     if c.enabled == nil then c.enabled = true end
+    if c.levelUpSummary == nil then c.levelUpSummary = true end
+    -- c.snapshot: the class trainer's list from your last visit (see ns.SaveTrainerSnapshot)
 end
 
 -- Spec detection ---------------------------------------------------------
@@ -359,6 +361,7 @@ local function FinishLearning(msg)
         for key in pairs(attempted) do TA.picked[key] = nil end
     end
     if ns.Refresh then ns.Refresh() end
+    if ns.QueueSnapshot then ns.QueueSnapshot(0.5) end
 end
 
 function ns.LearnNext()
@@ -503,6 +506,169 @@ function ns.FormatMoney(copper)
     return table.concat(parts, " ")
 end
 
+-- Away from the trainer -------------------------------------------------
+-- At every class trainer visit we save the trainer's whole list, including
+-- spells you're too low for (with the level they need). Away from the
+-- trainer, that list tells you what is waiting once you level up.
+-- Train or Skip is worked out again when asked, so spec changes and flipped
+-- tags are always respected.
+
+local function ReadServices(list)
+    for i = 1, GetNumTrainerServices() do
+        -- Forever order: name, type, icon, required level, rank text, category
+        local name, serviceType, _, reqLevel, subText = GetTrainerServiceInfo(i)
+        if type(name) == "string" and (serviceType == "available" or serviceType == "unavailable")
+            and (not canaccessvalue or canaccessvalue(name)) then
+            local key = name .. "#" .. ns.ParseRank(subText)
+            if not list[key] then
+                list[key] = {
+                    name = name,
+                    rank = ns.ParseRank(subText),
+                    hasRank = type(subText) == "string" and subText:find("%d") ~= nil and not subText:find(":"),
+                    level = tonumber(reqLevel) or 0,
+                    cost = (GetTrainerServiceCost and GetTrainerServiceCost(i)) or 0,
+                }
+            end
+        end
+    end
+end
+
+-- Spells you're too low for only show with the "unavailable" filter on.
+-- If it's off, turn it on just long enough to read the list, then put it back.
+function ns.SaveTrainerSnapshot()
+    if not TA.trainerOpen or TA.learning or not IsClassTrainer() then return end
+    if not (GetNumTrainerServices and GetTrainerServiceInfo) then return end
+    local found = {}
+    local ok = pcall(function()
+        local hadUnavailable = true
+        if GetTrainerServiceTypeFilter and SetTrainerServiceTypeFilter then
+            local okF, shown = pcall(GetTrainerServiceTypeFilter, "unavailable")
+            hadUnavailable = not okF or shown
+            if not hadUnavailable then
+                TA.ignoreUpdatesUntil = GetTime() + 0.5
+                SetTrainerServiceTypeFilter("unavailable", 1)
+            end
+        end
+        ReadServices(found)
+        if not hadUnavailable then
+            TA.ignoreUpdatesUntil = GetTime() + 0.5
+            SetTrainerServiceTypeFilter("unavailable", 0)
+        end
+    end)
+    if not ok then return end
+    local spells = {}
+    for _, s in pairs(found) do spells[#spells + 1] = s end
+    table.sort(spells, function(a, b)
+        if a.level ~= b.level then return a.level < b.level end
+        if a.name ~= b.name then return a.name < b.name end
+        return a.rank < b.rank
+    end)
+    TrainerAdvisorCharDB.snapshot = {
+        time = time(), level = UnitLevel("player"), spells = spells,
+    }
+end
+
+local snapshotPending = false
+local function QueueSnapshot(delay)
+    if snapshotPending then return end
+    snapshotPending = true
+    C_Timer.After(delay or 0.5, function()
+        snapshotPending = false
+        ns.SaveTrainerSnapshot()
+    end)
+end
+ns.QueueSnapshot = QueueSnapshot
+
+function ns.HasSnapshot()
+    local snap = TrainerAdvisorCharDB and TrainerAdvisorCharDB.snapshot
+    return snap and snap.spells and true or false
+end
+
+-- The saved Train spells you're high enough for, plus their total cost.
+-- Also returns the next level that unlocks more Train spells, and how many.
+function ns.Waiting(level)
+    level = level or UnitLevel("player")
+    local snap = TrainerAdvisorCharDB.snapshot
+    local waiting, cost = {}, 0
+    local nextLevel, nextCount = nil, 0
+    if not (snap and snap.spells) then return waiting, cost end
+    for _, s in ipairs(snap.spells) do
+        if ns.Decide(s.name, s.rank) == "train" then
+            if s.level <= level then
+                waiting[#waiting + 1] = s
+                cost = cost + s.cost
+            elseif not nextLevel or s.level < nextLevel then
+                nextLevel, nextCount = s.level, 1
+            elseif s.level == nextLevel then
+                nextCount = nextCount + 1
+            end
+        end
+    end
+    return waiting, cost, nextLevel, nextCount
+end
+
+local function SpellLabel(s)
+    if s.hasRank then return ("%s (Rank %d)"):format(s.name, s.rank) end
+    return s.name
+end
+
+-- "You can afford them." or "You have 50s, enough for 2 of them."
+function ns.AffordText(waiting, cost, money)
+    money = money or GetMoney()
+    if cost <= money then return "You can afford them.", true end
+    local n = ns.Affordable(waiting, money)
+    if n == 0 then
+        return ("You have %s, not enough for any yet."):format(ns.FormatMoney(money)), false
+    end
+    return ("You have %s, enough for %d of them."):format(ns.FormatMoney(money), n), false
+end
+
+local function Plural(n, word) return n == 1 and ("1 " .. word) or (n .. " " .. word .. "s") end
+ns.Plural = Plural
+
+-- One chat line after a level-up. Silent if nothing is waiting.
+function ns.LevelUpSummary(newLevel)
+    if not TrainerAdvisorCharDB or TrainerAdvisorCharDB.levelUpSummary == false then return end
+    if not ns.Data.specs[ClassToken()] then return end
+    if not ns.HasSnapshot() then
+        if not TA.toldNoSnapshot then
+            TA.toldNoSnapshot = true
+            Print("Visit your class trainer once and I'll tell you what's waiting each time you level up.")
+        end
+        return
+    end
+    local waiting, cost = ns.Waiting(newLevel)
+    if #waiting == 0 then return end
+    local newCount = 0
+    for _, s in ipairs(waiting) do
+        if s.level == newLevel then newCount = newCount + 1 end
+    end
+    local fresh = newCount > 0 and (" (%d new)"):format(newCount) or ""
+    Print(("Level %d: %s waiting at your trainer%s, %s. %s Type /ta next for the list.")
+        :format(newLevel, Plural(#waiting, "recommended spell"), fresh,
+            ns.FormatMoney(cost), (ns.AffordText(waiting, cost))))
+end
+
+function ns.PrintNext()
+    if not ns.Data.specs[ClassToken()] then return Print("No spell lists for your class yet.") end
+    if not ns.HasSnapshot() then
+        return Print("Visit your class trainer once so I know which spells it teaches.")
+    end
+    local waiting, cost, nextLevel, nextCount = ns.Waiting()
+    if #waiting == 0 then
+        Print("No recommended spells are waiting at your trainer right now.")
+    else
+        Print(("%s waiting at your trainer:"):format(Plural(#waiting, "recommended spell")))
+        for _, s in ipairs(waiting) do
+            Print(("  %s - %s"):format(SpellLabel(s), ns.FormatMoney(s.cost)))
+        end
+        Print(("Total %s. %s"):format(ns.FormatMoney(cost), (ns.AffordText(waiting, cost))))
+    end
+    if nextLevel then
+        Print(("Next: %s at level %d."):format(Plural(nextCount, "more spell"), nextLevel))
+    end
+end
+
 -- Events -----------------------------------------------------------------
 
 TA:RegisterEvent("ADDON_LOADED")
@@ -511,6 +677,7 @@ TA:RegisterEvent("TRAINER_CLOSED")
 TA:RegisterEvent("TRAINER_UPDATE")
 TA:RegisterEvent("PLAYER_MONEY")
 TA:RegisterEvent("PLAYER_REGEN_DISABLED")
+TA:RegisterEvent("PLAYER_LEVEL_UP")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
 
@@ -531,6 +698,7 @@ TA:SetScript("OnEvent", function(self, event, arg1)
                 EnsureAvailableShown()
                 if ns.Show then ns.Show() end
             end
+            if self.trainerOpen then ns.QueueSnapshot(0.3) end
         end)
     elseif event == "TRAINER_CLOSED"
         or (event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and IsTrainerInteraction(arg1)) then
@@ -540,6 +708,9 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         wipe(self.picked)
         if ns.Hide then ns.Hide() end
     elseif event == "TRAINER_UPDATE" then
+        -- Our own filter flip while saving the list fires this too; ignore it.
+        if self.ignoreUpdatesUntil and GetTime() < self.ignoreUpdatesUntil then return end
+        if not self.learning then ns.QueueSnapshot(0.5) end
         if self.learning then
             if self.timeoutTimer then self.timeoutTimer:Cancel() self.timeoutTimer = nil end
             C_Timer.After(0.2, ns.LearnNext)
@@ -553,6 +724,10 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         if self.trainerOpen and not self.learning and ns.Refresh then ns.Refresh() end
     elseif event == "PLAYER_REGEN_DISABLED" then
         if self.learning then FinishLearning("Stopped because you entered combat.") end
+    elseif event == "PLAYER_LEVEL_UP" then
+        -- arg1 is the new level; UnitLevel can still show the old one here.
+        local newLevel = tonumber(arg1) or UnitLevel("player")
+        C_Timer.After(1, function() ns.LevelUpSummary(newLevel) end)
     end
 end)
 
@@ -597,6 +772,17 @@ SlashCmdList.TRAINERADVISOR = function(msg)
     elseif cmd == "options" or cmd == "settings" or cmd == "config" then
         if ns.OpenOptions then ns.OpenOptions() end
         return
+    elseif cmd == "next" then
+        if arg == "off" then
+            c.levelUpSummary = false
+            Print("No more level-up summaries. Type /ta next on to bring them back.")
+        elseif arg == "on" then
+            c.levelUpSummary = true
+            Print("You'll get a summary of waiting spells each time you level up.")
+        else
+            ns.PrintNext()
+        end
+        return
     elseif cmd == "version" then
         Print("Version " .. (ns.Version and ns.Version() or "?"))
         return
@@ -624,6 +810,7 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         local keys = {}
         for _, sp in ipairs(specs or {}) do keys[#keys + 1] = sp.key:lower() end
         Print("/ta spec " .. (#keys > 0 and table.concat(keys, ", ") or "<spec>") .. " or auto - choose which list to use")
+        Print("/ta next - list the recommended spells waiting at your trainer (/ta next off stops the level-up line)")
         Print("/ta reset - undo every tag you flipped")
         Print("/ta attach - move the panel back next to the trainer")
         Print("/ta on or /ta off - show or hide the panel")

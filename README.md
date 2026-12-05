@@ -38,6 +38,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 | `/ta` | Show the list of commands |
 | `/ta spec mm` | Use one spec's list (type `/ta` to see your class's spec names), or `/ta spec auto` to follow your talents |
 | `/ta spec auto` | Follow your talents again |
+| `/ta next` | List the recommended spells waiting at your trainer, with cost and whether you can afford them (`/ta next off` stops the level-up line, `/ta next on` brings it back) |
 | `/ta reset` | Undo every tag you flipped |
 | `/ta attach` | Move the panel back next to the trainer |
 | `/ta off`, `/ta on` | Hide or show the panel |
