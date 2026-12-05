@@ -2,6 +2,11 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.11.1 (2026-12-05)
+- Druid, Mage, Priest, Rogue, Shaman and Warlock now use your spec: once you've taken a talent spell (for example Moonkin Form, Mind Flay or Conflagrate), its higher ranks show Train instead of Skip. Other specs still see them as Skip, following Method.gg.
+- Warrior is unchanged, since its talent spells were already Train.
+- Needs only /reload.
+
 ## v0.11.0 (2026-12-05)
 - Away from the trainer, Trainer Advisor now remembers your class trainer's list from your last visit, including spells you're still too low for.
 - When you level up, one chat line says how many recommended spells are waiting, what they cost, and whether you can afford them.

@@ -388,6 +388,45 @@ ns.Data.rules.WARRIOR = {
     },
 }
 
+-- Each spec's own talent spells. Method skips them for everyone, but once
+-- you've taken the talent, the trainer's higher ranks are worth buying.
+-- Talent trees from warcraft.wiki.gg "<Class> abilities (Forever)".
+local function TrainAll(...)
+    local t = {}
+    for i = 1, select("#", ...) do t[select(i, ...)] = "train" end
+    return t
+end
+
+ns.Data.rules.DRUID.BAL    = TrainAll("Insect Swarm", "Moonkin Form")
+ns.Data.rules.DRUID.FERAL  = TrainAll("Lacerate", "Primal Bite")
+ns.Data.rules.DRUID.RESTO  = TrainAll("Swiftmend", "Nature's Swiftness", "Wild Growth")
+
+ns.Data.rules.MAGE.ARCANE  = TrainAll("Arcane Blast", "Arcane Wrath", "Presence of Mind", "Arcane Power")
+ns.Data.rules.MAGE.FIRE    = TrainAll("Pyroblast", "Blast Wave", "Combustion")
+ns.Data.rules.MAGE.FROST   = {}
+
+ns.Data.rules.PRIEST.DISC   = TrainAll("Inner Focus", "Penance", "Power Infusion")
+ns.Data.rules.PRIEST.HOLY   = TrainAll("Holy Nova", "Prayer of Mending")
+ns.Data.rules.PRIEST.SHADOW = TrainAll("Mind Flay", "Vampiric Embrace", "Silence")
+
+ns.Data.rules.ROGUE.ASSA   = TrainAll("Cold Blood", "Mutilate")
+ns.Data.rules.ROGUE.COMBAT = TrainAll("Riposte", "Blade Flurry", "Adrenaline Rush")
+ns.Data.rules.ROGUE.SUB    = TrainAll("Premeditation", "Ghostly Strike", "Preparation", "Hemorrhage", "Death Mark")
+
+ns.Data.rules.SHAMAN.ELE   = TrainAll("Lightning Mastery")
+ns.Data.rules.SHAMAN.ENH   = {}
+ns.Data.rules.SHAMAN.RESTO = TrainAll("Water Shield", "Mana Tide Totem", "Nature's Swiftness", "Riptide")
+
+ns.Data.rules.WARLOCK.AFF    = TrainAll("Curse of Exhaustion")
+ns.Data.rules.WARLOCK.DEMO   = TrainAll("Demonic Sacrifice", "Fel Domination", "Soul Link")
+ns.Data.rules.WARLOCK.DESTRO = TrainAll("Shadowburn", "Conflagrate", "Bane of Havoc", "Incinerate")
+
+-- Warrior talent spells (Mortal Strike, Bloodthirst, Shield Slam...) are
+-- already Train for everyone, so no spec changes are needed.
+ns.Data.rules.WARRIOR.ARMS = {}
+ns.Data.rules.WARRIOR.FURY = {}
+ns.Data.rules.WARRIOR.PROT = {}
+
 -- Things other trainers teach that are never class spells: hunter pet skills
 -- (Beast Training), riding, and weapon skills. Used as a backup check so the
 -- panel stays closed at those trainers if their title can't be read.
