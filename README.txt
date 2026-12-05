@@ -28,6 +28,8 @@ USE
   you to confirm the number of spells and the cost first, and warns you if
   your gold won't cover all of them. The panel shows your gold too, and the
   cost turns red if you're short.
+- Want only some of them? Tick the box beside each spell you want and click
+  "Learn picked". "Clear" unticks them all.
 - Click the Spec line to choose a spec's list, or to follow your talents again.
 - Drag the panel's title to move it. /ta attach snaps it back.
 - Drag the bottom-right corner to resize it. Click Unlocked/Locked in

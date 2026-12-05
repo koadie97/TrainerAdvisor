@@ -2,6 +2,12 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.10.0 (2026-12-05)
+- Pick your own spells: tick the box beside any spell, then press **Learn picked** to buy only those. Works for Train and Skip spells alike.
+- A Picked cost line shows what the ticked spells add up to, and **Clear** unticks them all.
+- Learn picked uses the same confirm step and gold check as Learn recommended.
+- Ticks are cleared when you close the trainer.
+
 ## v0.9.1 (2026-12-02)
 - Panel size presets (Small, Normal, Large) in the minimap button menu. A size set by dragging shows as Custom.
 - Settings page (Options > AddOns) has Small/Normal/Large buttons plus Width and Spells shown controls with - and +.

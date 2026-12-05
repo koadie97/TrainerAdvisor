@@ -228,6 +228,12 @@ local function RowTagOnClick(self)
     ns.Refresh()
 end
 
+local function PickOnClick(self)
+    if not self.spell or ns.TA.learning then return end
+    ns.TogglePicked(self.spell)
+    ns.Refresh()
+end
+
 local function RowOnEnter(self)
     if not self.serviceIndex then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -261,9 +267,37 @@ local function GetRow(i)
     r.line:SetHeight(1)
     r.line:SetColorTexture(1, 1, 1, 0.06)
 
+    -- Tick box: pick this spell to buy with "Learn picked".
+    r.pick = CreateFrame("Button", nil, r, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    r.pick:SetSize(16, 16)
+    r.pick:SetPoint("LEFT", 0, 0)
+    if r.pick.SetBackdrop then
+        r.pick:SetBackdrop({
+            bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Buttons\\WHITE8X8",
+            edgeSize = 1,
+        })
+        r.pick:SetBackdropColor(0, 0, 0, 0.5)
+        r.pick:SetBackdropBorderColor(1, 1, 1, 0.35)
+    end
+    r.pick.check = r.pick:CreateTexture(nil, "OVERLAY")
+    r.pick.check:SetPoint("CENTER", 1, 0)
+    r.pick.check:SetSize(20, 20)
+    r.pick.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    r.pick.check:Hide()
+    r.pick:RegisterForClicks("LeftButtonUp")
+    r.pick:SetScript("OnClick", PickOnClick)
+    r.pick:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Pick this spell")
+        GameTooltip:AddLine("Tick the spells you want, then press Learn picked to buy only those. Train or Skip doesn't matter here.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    r.pick:SetScript("OnLeave", GameTooltip_Hide)
+
     r.icon = r:CreateTexture(nil, "ARTWORK")
     r.icon:SetSize(24, 24)
-    r.icon:SetPoint("LEFT", 0, 0)
+    r.icon:SetPoint("LEFT", r.pick, "RIGHT", 6, 0)
     r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
     r.tag = CreateFrame("Button", nil, r, BackdropTemplateMixin and "BackdropTemplate" or nil)
@@ -323,9 +357,30 @@ local goldLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall
 goldLabel:SetText("Your gold")
 local goldValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
+local pickLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+pickLabel:SetText("Picked cost")
+local pickValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+
 local learnBtn = CreateFrame("Button", "TrainerAdvisorLearnButton", panel, "UIPanelButtonTemplate")
 learnBtn:SetHeight(24)
-learnBtn:SetScript("OnClick", function() ns.ConfirmLearn() end)
+learnBtn:SetScript("OnClick", function() ns.ConfirmLearn("recommended") end)
+
+-- Shown once at least one spell is ticked.
+local pickBtn = CreateFrame("Button", "TrainerAdvisorLearnPickedButton", panel, "UIPanelButtonTemplate")
+pickBtn:SetHeight(24)
+pickBtn:SetScript("OnClick", function() ns.ConfirmLearn("picked") end)
+
+local clearBtn = CreateFrame("Button", "TrainerAdvisorClearPickedButton", panel, "UIPanelButtonTemplate")
+clearBtn:SetHeight(24)
+clearBtn:SetWidth(64)
+clearBtn:SetText("Clear")
+clearBtn:SetScript("OnClick", function() ns.ClearPicked(); ns.Refresh() end)
+clearBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Untick every picked spell")
+    GameTooltip:Show()
+end)
+clearBtn:SetScript("OnLeave", GameTooltip_Hide)
 
 -- Confirmation area, shown in place of the Learn button.
 local confirmText = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -417,6 +472,9 @@ function ns.Refresh()
         r.name:SetText(s.name)
         r.sub:SetText(s.hasRank and ("Rank %d - %s"):format(s.rank, ns.FormatMoney(s.cost)) or ns.FormatMoney(s.cost))
 
+        r.pick.spell = s
+        r.pick.check:SetShown(ns.IsPicked(s))
+
         local col = (s.decision == "train") and COLOR_TRAIN or COLOR_SKIP
         r.tag.spellName = s.name
         r.tag.rank = s.rank
@@ -470,13 +528,29 @@ function ns.Refresh()
     goldLabel:ClearAllPoints(); goldLabel:SetPoint("TOPLEFT", 12, y)
     goldValue:ClearAllPoints(); goldValue:SetPoint("TOPRIGHT", -12, y)
     goldValue:SetText(ns.FormatMoney(money))
-    y = y - 24
+    y = y - 16
 
-    local text = ns.TA.confirming and ns.ConfirmText(list, money)
+    local picked = ns.PickedList(list)
+    local pickCost = 0
+    for _, s in ipairs(picked) do pickCost = pickCost + s.cost end
+    pickLabel:ClearAllPoints(); pickValue:ClearAllPoints()
+    if #picked > 0 then
+        pickLabel:SetPoint("TOPLEFT", 12, y)
+        pickValue:SetPoint("TOPRIGHT", -12, y)
+        pickValue:SetText(ns.FormatMoney(pickCost))
+        if pickCost > money then pickValue:SetTextColor(1, 0.3, 0.3) else pickValue:SetTextColor(1, 1, 1) end
+        pickLabel:Show(); pickValue:Show()
+        y = y - 16
+    else
+        pickLabel:Hide(); pickValue:Hide()
+    end
+    y = y - 8
+
+    local text = ns.TA.confirming and ns.ConfirmText(list, money, ns.TA.confirming)
     if ns.TA.confirming and not text then ns.TA.confirming = nil end
 
     if text then
-        learnBtn:Hide()
+        learnBtn:Hide(); pickBtn:Hide(); clearBtn:Hide()
         confirmText:ClearAllPoints()
         confirmText:SetPoint("TOPLEFT", 12, y)
         confirmText:SetWidth(Width() - 24)
@@ -493,6 +567,20 @@ function ns.Refresh()
         y = y - 34
     else
         confirmText:Hide(); yesBtn:Hide(); noBtn:Hide()
+        if #picked > 0 then
+            clearBtn:ClearAllPoints()
+            clearBtn:SetPoint("TOPRIGHT", -10, y)
+            pickBtn:ClearAllPoints()
+            pickBtn:SetPoint("TOPLEFT", 10, y)
+            pickBtn:SetPoint("TOPRIGHT", clearBtn, "TOPLEFT", -6, 0)
+            pickBtn:SetText(ns.TA.learning and "Learning..." or ("Learn picked (%d)"):format(#picked))
+            pickBtn:SetEnabled(not ns.TA.learning)
+            clearBtn:SetEnabled(not ns.TA.learning)
+            pickBtn:Show(); clearBtn:Show()
+            y = y - 30
+        else
+            pickBtn:Hide(); clearBtn:Hide()
+        end
         learnBtn:ClearAllPoints()
         learnBtn:SetPoint("TOPLEFT", 10, y)
         learnBtn:SetPoint("TOPRIGHT", -10, y)

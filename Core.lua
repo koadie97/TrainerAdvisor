@@ -298,11 +298,49 @@ function ns.Totals(list)
     return trainCost, skipCost, trainCount
 end
 
+-- Picked spells ---------------------------------------------------------
+-- Spells you tick in the panel, to buy just those instead of the whole
+-- Train list. Kept only while the trainer is open.
+
+TA.picked = {}
+
+local function SpellKey(s) return s.name .. "#" .. (s.rank or 1) end
+ns.SpellKey = SpellKey
+
+function ns.IsPicked(s) return TA.picked[SpellKey(s)] == true end
+
+function ns.TogglePicked(s)
+    local key = SpellKey(s)
+    TA.picked[key] = (not TA.picked[key]) or nil
+    TA.confirming = nil
+end
+
+function ns.ClearPicked()
+    wipe(TA.picked)
+    TA.confirming = nil
+end
+
+-- The ticked spells that are still on the trainer's list.
+function ns.PickedList(list)
+    local out = {}
+    for _, s in ipairs(list) do
+        if TA.picked[SpellKey(s)] then out[#out + 1] = s end
+    end
+    return out
+end
+
 -- Learn queue ------------------------------------------------------------
 -- Buys one spell at a time and waits for the trainer list to refresh,
 -- because indices shift after every purchase.
+-- mode "recommended" buys every Train spell; mode "picked" buys the
+-- spells that were ticked when you confirmed.
 
-local attempted, learned, spent, steps, tooExpensive
+local attempted, learned, spent, steps, tooExpensive, learnMode, learnSet
+
+local function Wanted(s)
+    if learnMode == "picked" then return learnSet[SpellKey(s)] end
+    return s.decision == "train"
+end
 
 local function FinishLearning(msg)
     TA.learning = false
@@ -315,6 +353,10 @@ local function FinishLearning(msg)
         Print("Not enough money for: " .. table.concat(tooExpensive, ", ") .. ".")
     elseif msg then
         Print(msg)
+    end
+    if learnMode == "picked" then
+        -- Bought spells drop off the list; untick whatever was attempted.
+        for key in pairs(attempted) do TA.picked[key] = nil end
     end
     if ns.Refresh then ns.Refresh() end
 end
@@ -331,8 +373,8 @@ function ns.LearnNext()
 
     local money = GetMoney()
     for _, s in ipairs(ns.Scan()) do
-        local key = s.name .. "#" .. s.rank
-        if s.decision == "train" and not attempted[key] then
+        local key = SpellKey(s)
+        if Wanted(s) and not attempted[key] then
             attempted[key] = true
             if s.cost > money then
                 tooExpensive[#tooExpensive + 1] = s.name
@@ -350,27 +392,46 @@ function ns.LearnNext()
     FinishLearning(learned == 0 and "Nothing left to learn here." or nil)
 end
 
-function ns.LearnRecommended()
+-- mode is "recommended" (default) or "picked".
+function ns.StartLearning(mode)
     if TA.learning then return end
     if InCombatLockdown and InCombatLockdown() then
         return Print("You can't train during combat.")
     end
     attempted, learned, spent, steps, tooExpensive = {}, 0, 0, 0, {}
+    learnMode = mode or "recommended"
+    learnSet = {}
+    if learnMode == "picked" then
+        for key in pairs(TA.picked) do learnSet[key] = true end
+    end
     TA.learning = true
     ns.LearnNext()
 end
+
+function ns.LearnRecommended() ns.StartLearning("recommended") end
 
 -- Confirmation -----------------------------------------------------------
 -- Shown inside our own panel. Blizzard's StaticPopup is not used: adding a
 -- dialog to it from an addon taints Blizzard's popup system on Forever, and
 -- pressing Escape then gets blocked.
 
--- How many Train spells your gold covers, buying in the same order and
--- skipping the same way as the learn queue.
-function ns.Affordable(list, money)
-    local n, spent = 0, 0
+-- The spells a learn mode would buy, from a scan.
+local function Targets(list, mode)
+    if mode == "picked" then return ns.PickedList(list) end
+    local out = {}
     for _, s in ipairs(list) do
-        if s.decision == "train" and spent + s.cost <= money then
+        if s.decision == "train" then out[#out + 1] = s end
+    end
+    return out
+end
+ns.Targets = Targets
+
+-- How many of these spells your gold covers, buying in the same order and
+-- skipping the same way as the learn queue.
+function ns.Affordable(targets, money)
+    local n, spent = 0, 0
+    for _, s in ipairs(targets) do
+        if spent + s.cost <= money then
             n = n + 1
             spent = spent + s.cost
         end
@@ -382,12 +443,16 @@ local function Spells(n)
     return n == 1 and "1 spell" or (n .. " spells")
 end
 
-function ns.ConfirmText(list, money)
-    local cost, _, count = ns.Totals(list)
+function ns.ConfirmText(list, money, mode)
+    local targets = Targets(list, mode)
+    local count, cost = #targets, 0
+    for _, s in ipairs(targets) do cost = cost + s.cost end
     if count == 0 then return nil end
-    local text = ("Learn %s for %s?"):format(Spells(count), ns.FormatMoney(cost))
+    local what = (mode == "picked") and ((count == 1) and "1 picked spell" or (count .. " picked spells"))
+        or Spells(count)
+    local text = ("Learn %s for %s?"):format(what, ns.FormatMoney(cost))
     if cost > money then
-        local n, spent = ns.Affordable(list, money)
+        local n, spent = ns.Affordable(targets, money)
         if n == 0 then
             return nil, ("You can't afford any of these yet. They cost %s and you have %s.")
                 :format(ns.FormatMoney(cost), ns.FormatMoney(money))
@@ -398,12 +463,14 @@ function ns.ConfirmText(list, money)
     return text
 end
 
-function ns.ConfirmLearn()
+-- TA.confirming holds the mode being confirmed ("recommended" or "picked").
+function ns.ConfirmLearn(mode)
     if TA.learning then return end
-    local text, problem = ns.ConfirmText(ns.Scan(), GetMoney())
+    mode = mode or "recommended"
+    local text, problem = ns.ConfirmText(ns.Scan(), GetMoney(), mode)
     if problem then return Print(problem) end
     if not text then return end
-    TA.confirming = true
+    TA.confirming = mode
     if ns.Refresh then ns.Refresh() end
 end
 
@@ -413,8 +480,9 @@ function ns.CancelConfirm()
 end
 
 function ns.AcceptConfirm()
+    local mode = TA.confirming
     TA.confirming = nil
-    ns.LearnRecommended()
+    ns.StartLearning(mode)
     if ns.Refresh then ns.Refresh() end
 end
 
@@ -469,6 +537,7 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         self.trainerOpen = false
         self.learning = false
         self.confirming = nil
+        wipe(self.picked)
         if ns.Hide then ns.Hide() end
     elseif event == "TRAINER_UPDATE" then
         if self.learning then
@@ -561,7 +630,8 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         Print("/ta minimap - show or hide the minimap button")
         Print("/ta lock or /ta unlock - stop or allow moving and resizing the panel")
         Print("/ta size - put the panel back to its normal size")
-        Print("Click a Train or Skip tag to flip it. Drag the panel's title to move it.")
+        Print("Click a Train or Skip tag to flip it. Tick the box beside a spell to pick it, then press Learn picked to buy only those.")
+        Print("Drag the panel's title to move it.")
     end
     if ns.Refresh then ns.Refresh() end
     if ns.RefreshOptions then ns.RefreshOptions() end
