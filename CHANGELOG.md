@@ -2,6 +2,14 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.14.0 (2026-12-07)
+- New spell window away from the trainer: type `/ta` (or `/ta next`) or click the minimap button, and the Trainer Advisor panel opens anywhere. It lists the spells waiting at your trainer with Train/Skip tags, costs and totals, then the spells coming at higher levels (greyed out, with the level they need). You can still flip tags there. Buying only works at the trainer, so the Learn buttons are hidden.
+- The window uses the list saved at your last class trainer visit. Visit once after updating so spell icons get saved too.
+- Riding savings in the panel: from level 30 a line shows what riding costs (level 40: 100g, level 60: 1000g), your gold, and how much more to save. Visit your riding instructor once and it uses their exact price, Honored discount included. It hides once you know riding. Turn it off with `/ta riding off` or in the settings.
+- Minimap button: left-click opens the spell window, right-click opens the settings menu. The tooltip shows the riding line too.
+- `/ta help` now lists the commands.
+- Needs only /reload.
+
 ## v0.13.0 (2026-12-07)
 - Train and Skip picks now work on game clients in other languages (German, French, Spanish, Russian and so on). Spells are matched by their game ID, so the translated names are recognised.
 - Spells only Forever has, or any the game can't find, stay on Train in other languages. Please report any that look wrong.

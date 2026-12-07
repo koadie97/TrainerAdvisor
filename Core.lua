@@ -36,6 +36,8 @@ local function InitDB()
     c.position = c.position           -- nil = attach to trainer window
     if c.enabled == nil then c.enabled = true end
     if c.levelUpSummary == nil then c.levelUpSummary = true end
+    if c.showRiding == nil then c.showRiding = true end
+    c.riding = c.riding or {}         -- [tier key] = { known = true, cost = copper } from riding instructors
     -- c.snapshot: the class trainer's list from your last visit (see ns.SaveTrainerSnapshot)
 end
 
@@ -597,7 +599,7 @@ end
 local function ReadServices(list)
     for i = 1, GetNumTrainerServices() do
         -- Forever order: name, type, icon, required level, rank text, category
-        local name, serviceType, _, reqLevel, subText = GetTrainerServiceInfo(i)
+        local name, serviceType, icon, reqLevel, subText = GetTrainerServiceInfo(i)
         if type(name) == "string" and (serviceType == "available" or serviceType == "unavailable")
             and (not canaccessvalue or canaccessvalue(name)) then
             local key = name .. "#" .. ns.ParseRank(subText)
@@ -608,6 +610,7 @@ local function ReadServices(list)
                     hasRank = type(subText) == "string" and subText:find("%d") ~= nil and not subText:find(":"),
                     level = tonumber(reqLevel) or 0,
                     cost = (GetTrainerServiceCost and GetTrainerServiceCost(i)) or 0,
+                    icon = icon,
                 }
             end
         end
@@ -747,6 +750,159 @@ function ns.PrintNext()
     end
 end
 
+-- The away-from-trainer window's list, from the saved snapshot. Spells you
+-- can learn now come first (Train, then Skip), then the ones that need a
+-- higher level, in level order. Same fields as ns.Scan, plus level and ready.
+local SpellTexture = (C_Spell and C_Spell.GetSpellTexture)
+    or (GetSpellTexture and function(id) return (GetSpellTexture(id)) end)
+
+local function IconFor(s)
+    if s.icon then return s.icon end
+    if SpellTexture then
+        local ok, tex = pcall(SpellTexture, s.name)
+        if ok and tex then return tex end
+    end
+    return nil
+end
+
+function ns.AwayList(level)
+    level = level or UnitLevel("player")
+    local snap = TrainerAdvisorCharDB and TrainerAdvisorCharDB.snapshot
+    local readyTrain, readySkip, later = {}, {}, {}
+    if not (snap and snap.spells) then return {} end
+    for _, s in ipairs(snap.spells) do
+        local decision, reason = ns.Decide(s.name, s.rank)
+        local e = {
+            name = s.name, rank = s.rank, hasRank = s.hasRank, cost = s.cost or 0,
+            level = s.level or 0, icon = IconFor(s), decision = decision, reason = reason,
+        }
+        e.ready = e.level <= level
+        if not e.ready then
+            later[#later + 1] = e
+        elseif decision == "train" then
+            readyTrain[#readyTrain + 1] = e
+        else
+            readySkip[#readySkip + 1] = e
+        end
+    end
+    local out = {}
+    for _, t in ipairs({ readyTrain, readySkip, later }) do
+        for _, e in ipairs(t) do out[#out + 1] = e end
+    end
+    return out
+end
+
+-- Riding ---------------------------------------------------------------
+-- Forever's riding: Apprentice Riding at level 40 (100g) and Journeyman
+-- Riding at level 60 (1000g), from your race's riding instructor. Honored
+-- with your home faction takes 10% off. When you visit a riding instructor
+-- we save the real price (discount included) and whether you know it.
+
+local RIDING = {
+    { key = "apprentice", name = "Apprentice Riding", level = 40, cost = 100 * 10000, id = 33388 },
+    { key = "journeyman", name = "Journeyman Riding", level = 60, cost = 1000 * 10000, id = 33391 },
+}
+local RIDING_HEADS_UP = 10  -- start showing the line this many levels early
+
+-- Asks the game whether you know a riding spell. On English clients the
+-- spell ID is only trusted if the game agrees it is that spell.
+local function KnowsRidingSpell(tier)
+    if SpellName and ns.locale == "enUS" then
+        local ok, n = pcall(SpellName, tier.id)
+        if not ok or n ~= tier.name then return false end
+    end
+    for _, f in ipairs({ IsPlayerSpell, IsSpellKnown, C_SpellBook and C_SpellBook.IsSpellKnown }) do
+        if type(f) == "function" then
+            local ok, known = pcall(f, tier.id)
+            if ok and known then return true end
+        end
+    end
+    return false
+end
+
+local function RidingKnown(i)
+    local saved = TrainerAdvisorCharDB.riding
+    for j = i, #RIDING do
+        local tier = RIDING[j]
+        if (saved[tier.key] and saved[tier.key].known) or KnowsRidingSpell(tier) then return true end
+    end
+    -- Riding a mount means you have at least Apprentice Riding.
+    if i == 1 and IsMounted and UnitLevel("player") >= RIDING[1].level then
+        local ok, mounted = pcall(IsMounted)
+        if ok and mounted and not (UnitOnTaxi and UnitOnTaxi("player")) then
+            saved.apprentice = saved.apprentice or {}
+            saved.apprentice.known = true
+            return true
+        end
+    end
+    return false
+end
+
+-- Reads riding lessons off whichever trainer is open (riding instructors
+-- use the same window as class trainers).
+function ns.RecordRiding()
+    if not (TA.trainerOpen and GetNumTrainerServices and GetTrainerServiceInfo) then return end
+    local saved = TrainerAdvisorCharDB and TrainerAdvisorCharDB.riding
+    if not saved then return end
+    pcall(function()
+        for i = 1, GetNumTrainerServices() do
+            local name, serviceType = GetTrainerServiceInfo(i)
+            if type(name) == "string" and (not canaccessvalue or canaccessvalue(name)) then
+                for _, tier in ipairs(RIDING) do
+                    if name == tier.name or ns.EnglishName(name) == tier.name then
+                        local rec = saved[tier.key] or {}
+                        if serviceType == "used" then
+                            rec.known = true
+                        elseif serviceType == "available" or serviceType == "unavailable" then
+                            rec.known = nil
+                            local cost = GetTrainerServiceCost and GetTrainerServiceCost(i)
+                            if type(cost) == "number" and cost > 0 then rec.cost = cost end
+                        end
+                        saved[tier.key] = rec
+                    end
+                end
+            end
+        end
+    end)
+end
+
+-- The next riding lesson to save up for, or nil if there is nothing to show.
+-- Returns { name, level, cost, fromInstructor, ready, money, short }.
+function ns.RidingStatus()
+    local c = TrainerAdvisorCharDB
+    if not c or c.showRiding == false then return nil end
+    local level = UnitLevel("player") or 1
+    for i, tier in ipairs(RIDING) do
+        if not RidingKnown(i) then
+            if level < tier.level - RIDING_HEADS_UP then return nil end
+            local rec = c.riding[tier.key]
+            local cost = (rec and rec.cost) or tier.cost
+            local money = GetMoney()
+            return {
+                name = tier.name, level = tier.level, cost = cost,
+                fromInstructor = rec and rec.cost and true or false,
+                ready = level >= tier.level, money = money,
+                short = math.max(0, cost - money),
+            }
+        end
+    end
+    return nil
+end
+
+-- One line for the panel, e.g. "Riding at level 40: 100g. You have 62g, save 38g more."
+function ns.RidingText(r)
+    local head
+    if r.ready then
+        head = (L["Riding is ready at your riding instructor: %s."]):format(ns.FormatMoney(r.cost))
+    else
+        head = (L["Riding at level %d: %s."]):format(r.level, ns.FormatMoney(r.cost))
+    end
+    if r.short > 0 then
+        return head .. " " .. (L["You have %s, save %s more."]):format(ns.FormatMoney(r.money), ns.FormatMoney(r.short)), false
+    end
+    return head .. " " .. L["You have enough."], true
+end
+
 -- Events -----------------------------------------------------------------
 
 TA:RegisterEvent("ADDON_LOADED")
@@ -776,7 +932,10 @@ TA:SetScript("OnEvent", function(self, event, arg1)
                 EnsureAvailableShown()
                 if ns.Show then ns.Show() end
             end
-            if self.trainerOpen then ns.QueueSnapshot(0.3) end
+            if self.trainerOpen then
+                ns.RecordRiding()
+                ns.QueueSnapshot(0.3)
+            end
         end)
     elseif event == "TRAINER_CLOSED"
         or (event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and IsTrainerInteraction(arg1)) then
@@ -784,11 +943,14 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         self.learning = false
         self.confirming = nil
         wipe(self.picked)
-        if ns.Hide then ns.Hide() end
+        if ns.TrainerClosed then ns.TrainerClosed() end
     elseif event == "TRAINER_UPDATE" then
         -- Our own filter flip while saving the list fires this too; ignore it.
         if self.ignoreUpdatesUntil and GetTime() < self.ignoreUpdatesUntil then return end
-        if not self.learning then ns.QueueSnapshot(0.5) end
+        if not self.learning then
+            ns.RecordRiding()
+            ns.QueueSnapshot(0.5)
+        end
         if self.learning then
             if self.timeoutTimer then self.timeoutTimer:Cancel() self.timeoutTimer = nil end
             C_Timer.After(0.2, ns.LearnNext)
@@ -799,13 +961,16 @@ TA:SetScript("OnEvent", function(self, event, arg1)
             ns.Refresh()
         end
     elseif event == "PLAYER_MONEY" then
-        if self.trainerOpen and not self.learning and ns.Refresh then ns.Refresh() end
+        if not self.learning and ns.Refresh then ns.Refresh() end
     elseif event == "PLAYER_REGEN_DISABLED" then
         if self.learning then FinishLearning(L["Stopped because you entered combat."]) end
     elseif event == "PLAYER_LEVEL_UP" then
         -- arg1 is the new level; UnitLevel can still show the old one here.
         local newLevel = tonumber(arg1) or UnitLevel("player")
-        C_Timer.After(1, function() ns.LevelUpSummary(newLevel) end)
+        C_Timer.After(1, function()
+            ns.LevelUpSummary(newLevel)
+            if ns.Refresh then ns.Refresh() end
+        end)
     end
 end)
 
@@ -850,6 +1015,17 @@ SlashCmdList.TRAINERADVISOR = function(msg)
     elseif cmd == "options" or cmd == "settings" or cmd == "config" then
         if ns.OpenOptions then ns.OpenOptions() end
         return
+    elseif cmd == "" or cmd == "show" then
+        if ns.ToggleWindow then ns.ToggleWindow() end
+        return
+    elseif cmd == "riding" then
+        if arg == "off" then
+            c.showRiding = false
+            Print(L["Riding line hidden. Type /ta riding on to bring it back."])
+        else
+            c.showRiding = true
+            Print(L["The panel shows what riding costs and how much more to save."])
+        end
     elseif cmd == "next" then
         if arg == "off" then
             c.levelUpSummary = false
@@ -858,7 +1034,7 @@ SlashCmdList.TRAINERADVISOR = function(msg)
             c.levelUpSummary = true
             Print(L["You'll get a summary of waiting spells each time you level up."])
         else
-            ns.PrintNext()
+            if ns.OpenWindow then ns.OpenWindow() else ns.PrintNext() end
         end
         return
     elseif cmd == "checkids" then
@@ -886,12 +1062,14 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         if TA.trainerOpen and IsClassTrainer() and ns.Show then ns.Show() end
     else
         Print(L["Version %s. Commands:"]:format(ns.Version and ns.Version() or "?"))
+        Print(L["/ta - open or close the Trainer Advisor window (also: click the minimap button)"])
         Print(L["/ta options - open the settings page (also in Options > AddOns)"])
         local specs = ns.Data.specs[ClassToken()]
         local keys = {}
         for _, sp in ipairs(specs or {}) do keys[#keys + 1] = sp.key:lower() end
         Print(L["/ta spec %s or auto - choose which list to use"]:format(#keys > 0 and table.concat(keys, ", ") or "<spec>"))
-        Print(L["/ta next - list the recommended spells waiting at your trainer (/ta next off stops the level-up line)"])
+        Print(L["/ta next - open the window with the spells waiting at your trainer (/ta next off stops the level-up line)"])
+        Print(L["/ta riding off or /ta riding on - hide or show the riding savings line"])
         Print(L["/ta reset - undo every tag you flipped"])
         Print(L["/ta attach - move the panel back next to the trainer"])
         Print(L["/ta on or /ta off - show or hide the panel"])

@@ -1,4 +1,4 @@
-TRAINER ADVISOR  v0.13.0  (WoW Forever)
+TRAINER ADVISOR  v0.14.0  (WoW Forever)
 ========================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,
@@ -35,17 +35,25 @@ USE
 - Drag the bottom-right corner to resize it. Click Unlocked/Locked in
   the title bar to lock it in place.
 
-- Click the minimap button (a book icon) for settings: turn the panel on or
-  off, choose a spec's list, undo flipped tags, or move the panel back.
+- Away from the trainer, type /ta or click the minimap button (a book icon)
+  to open the same window anywhere: what's waiting at your trainer, Train or
+  Skip, costs, and greyed-out spells for higher levels. It uses the list
+  saved at your last class trainer visit. Buying only works at the trainer.
+- From level 30 the panel shows what riding costs and how much more gold
+  to save. /ta riding off hides it.
+- Right-click the minimap button for settings: turn the panel on or off,
+  choose a spec's list, undo flipped tags, or move the panel back.
   Drag the button to move it around the minimap.
 
 Commands:
-  /ta              show the list of commands
+  /ta              open or close the Trainer Advisor window
+  /ta help         show the list of commands
   /ta spec mm      use one spec's list (type /ta to see your
                    class's spec names)
   /ta spec auto    follow your talents again
-  /ta next         list the recommended spells waiting at your
+  /ta next         open the window with the spells waiting at your
                    trainer (/ta next off stops the level-up line)
+  /ta riding off   hide the riding savings line (/ta riding on)
   /ta reset        undo every tag you flipped
   /ta attach       move the panel back next to the trainer
   /ta off, /ta on  hide or show the panel

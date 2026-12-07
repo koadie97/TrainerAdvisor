@@ -8,7 +8,7 @@ local L = ns.L
 -- Written into the code too, because the game only re-reads the .toc
 -- (where the version also lives) on a full restart, not on /reload.
 -- This way /ta version always shows the code that is actually running.
-ns.CODE_VERSION = "0.13.0"
+ns.CODE_VERSION = "0.14.0"
 function ns.Version()
     return ns.CODE_VERSION
 end
@@ -80,6 +80,9 @@ checks[#checks + 1] = Check(L["Show the panel at class trainers"],
 checks[#checks + 1] = Check(L["Lock the panel (no moving or resizing)"],
     function() return TrainerAdvisorCharDB.locked end,
     function(on) ns.SetLocked(on) end)
+checks[#checks + 1] = Check(L["Show what riding costs and how much to save"],
+    function() return TrainerAdvisorCharDB.showRiding ~= false end,
+    function(on) TrainerAdvisorCharDB.showRiding = on end)
 checks[#checks + 1] = Check(L["Show the minimap button"],
     function() return not (TrainerAdvisorDB.minimap and TrainerAdvisorDB.minimap.hide) end,
     function(on) if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(on) end end)
@@ -178,7 +181,7 @@ local function PlaceButtons()
     help:SetPoint("TOPLEFT", 16, y)
     help:SetWidth(560)
     help:SetJustifyH("LEFT")
-    help:SetText(L["At a trainer, click a Train or Skip tag to flip it. Drag the panel's title to move it. Type /ta to see the chat commands."])
+    help:SetText(L["At a trainer, click a Train or Skip tag to flip it. Drag the panel's title to move it. Type /ta to open the spell window, or /ta help for the chat commands."])
 end
 
 function ns.RefreshOptions()

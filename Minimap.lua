@@ -116,8 +116,18 @@ button:SetScript("OnEnter", function(self)
             end
         end
     end
+    local r = ns.RidingStatus and ns.RidingStatus()
+    if r then
+        local text, enough = ns.RidingText(r)
+        if enough then
+            GameTooltip:AddLine(text, 0.35, 0.85, 0.35, true)
+        else
+            GameTooltip:AddLine(text, 1, 0.75, 0.3, true)
+        end
+    end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine(L["Click for settings. Drag to move this button."], 0.7, 0.7, 0.7)
+    GameTooltip:AddLine(L["Click to open the spell window."], 0.7, 0.7, 0.7)
+    GameTooltip:AddLine(L["Right-click for settings. Drag to move this button."], 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
 button:SetScript("OnLeave", GameTooltip_Hide)
@@ -188,6 +198,10 @@ function ns.BuildMenu()
     list[#list + 1] = {
         text = Check(c.levelUpSummary ~= false) .. L["Say what's waiting when I level up"],
         action = function() c.levelUpSummary = not (c.levelUpSummary ~= false) end,
+    }
+    list[#list + 1] = {
+        text = Check(c.showRiding ~= false) .. L["Show what riding costs and how much to save"],
+        action = function() c.showRiding = not (c.showRiding ~= false) end,
     }
     list[#list + 1] = { header = L["Panel size"] }
     local current = ns.CurrentPreset and ns.CurrentPreset()
@@ -282,7 +296,13 @@ local function ToggleMenu()
     menu:Show()
 end
 
-button:SetScript("OnClick", ToggleMenu)
+-- Left-click opens the spell window, right-click the settings menu.
+button:SetScript("OnClick", function(_, mouseButton)
+    if mouseButton == "RightButton" then return ToggleMenu() end
+    menu:Hide()
+    GameTooltip:Hide()
+    if ns.ToggleWindow then ns.ToggleWindow() end
+end)
 
 -- Close the menu when clicking anywhere else.
 menu:RegisterEvent("GLOBAL_MOUSE_DOWN")

@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.13.0, see [what changed](CHANGELOG.md))
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.14.0, see [what changed](CHANGELOG.md))
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -31,14 +31,18 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 - The panel shows your gold under the costs. The recommended cost turns red if you're short.
 - Click the Spec line to choose a spec's list, or to follow your talents again.
 - Drag the panel's title to move it.
-- Click the **minimap button** (a book icon) for settings: turn the panel on or off, choose a spec's list, undo flipped tags, or move the panel back. Drag it to move it around the minimap.
+- **Away from the trainer**, type `/ta` or click the **minimap button** (a book icon) to open the same window anywhere. It lists what your trainer has waiting for you, with Train/Skip tags and costs, plus the spells coming at higher levels (greyed out, with the level they need). It uses the list saved at your last class trainer visit, so visit once first. Buying only works at the trainer.
+- **Riding:** from level 30 the panel shows what riding costs at level 40 (and at 60 later), your gold, and how much more to save. Visit your riding instructor once and it uses their exact price. Turn it off with `/ta riding off`.
+- **Right-click** the minimap button for settings: turn the panel on or off, choose a spec's list, undo flipped tags, or move the panel back. Drag it to move it around the minimap.
 
 | Command | What it does |
 | --- | --- |
-| `/ta` | Show the list of commands |
+| `/ta` | Open or close the Trainer Advisor window, anywhere |
+| `/ta help` | Show the list of commands |
 | `/ta spec mm` | Use one spec's list (type `/ta` to see your class's spec names), or `/ta spec auto` to follow your talents |
 | `/ta spec auto` | Follow your talents again |
-| `/ta next` | List the recommended spells waiting at your trainer, with cost and whether you can afford them (`/ta next off` stops the level-up line, `/ta next on` brings it back) |
+| `/ta next` | Open the window with the spells waiting at your trainer (`/ta next off` stops the level-up chat line, `/ta next on` brings it back) |
+| `/ta riding off`, `/ta riding on` | Hide or show the riding savings line |
 | `/ta reset` | Undo every tag you flipped |
 | `/ta attach` | Move the panel back next to the trainer |
 | `/ta off`, `/ta on` | Hide or show the panel |

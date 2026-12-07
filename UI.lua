@@ -236,9 +236,20 @@ local function PickOnClick(self)
 end
 
 local function RowOnEnter(self)
-    if not self.serviceIndex then return end
+    local s = self.spell
+    if not s then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    if GameTooltip.SetTrainerService then
+    if not self.serviceIndex then
+        -- Away from the trainer: what we saved at the last visit.
+        GameTooltip:SetText(s.hasRank and (L["%s (Rank %d)"]):format(s.name, s.rank) or s.name)
+        if s.ready then
+            GameTooltip:AddLine(L["You can learn this at your trainer now."], 0.35, 0.85, 0.35, true)
+        else
+            GameTooltip:AddLine((L["Needs level %d."]):format(s.level), 1, 0.33, 0.33, true)
+        end
+        GameTooltip:AddLine((L["Cost: %s"]):format(ns.FormatMoney(s.cost)), 1, 1, 1)
+        if s.reason then GameTooltip:AddLine(s.reason, 0.8, 0.8, 0.8, true) end
+    elseif GameTooltip.SetTrainerService then
         GameTooltip:SetTrainerService(self.serviceIndex)
     else
         GameTooltip:SetText(self.spellName or "")
@@ -362,6 +373,34 @@ local pickLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall
 pickLabel:SetText(L["Picked cost"])
 local pickValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
+-- Riding savings line (both at the trainer and away). A button so it can
+-- have a tooltip.
+local ridingLine = CreateFrame("Button", nil, panel)
+ridingLine.text = ridingLine:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+ridingLine.text:SetPoint("TOPLEFT")
+ridingLine.text:SetJustifyH("LEFT")
+ridingLine.text:SetWordWrap(true)
+ridingLine:SetScript("OnEnter", function(self)
+    local r = self.status
+    if not r then return end
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText((L["%s (level %d)"]):format(r.name, r.level))
+    if r.fromInstructor then
+        GameTooltip:AddLine(L["Price from your last riding instructor visit."], 1, 1, 1, true)
+    else
+        GameTooltip:AddLine(L["Usual price. Honored with your home faction takes 10% off; visit your riding instructor and I'll use their price."], 1, 1, 1, true)
+    end
+    GameTooltip:AddLine(L["Type /ta riding off to hide this line."], 0.7, 0.7, 0.7, true)
+    GameTooltip:Show()
+end)
+ridingLine:SetScript("OnLeave", GameTooltip_Hide)
+
+-- Away from the trainer: says where the list comes from, in place of the
+-- Learn buttons.
+local awayNote = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+awayNote:SetJustifyH("LEFT")
+awayNote:SetWordWrap(true)
+
 local learnBtn = CreateFrame("Button", "TrainerAdvisorLearnButton", panel, "UIPanelButtonTemplate")
 learnBtn:SetHeight(24)
 learnBtn:SetScript("OnClick", function() ns.ConfirmLearn("recommended") end)
@@ -429,14 +468,26 @@ function ns.Refresh()
         specText:SetText(L["No list for your class yet, so every spell shows Train."])
     end
 
-    local list = ns.Scan()
+    local away = not (ns.TA.trainerOpen and ns.IsClassTrainer())
+    panel.away = away
+    local list = away and ns.AwayList() or ns.Scan()
+    -- Only spells you can learn right now count towards the totals.
+    local now = list
+    if away then
+        now = {}
+        for _, sp in ipairs(list) do if sp.ready then now[#now + 1] = sp end end
+    end
 
     -- Train spells first, then Skip, each in the trainer's own order. This is
     -- worked out on every refresh, so a flipped tag moves to its group straight
     -- away (you can scroll to it).
     local display = {}
-    for _, sp in ipairs(list) do if sp.decision == "train" then display[#display + 1] = sp end end
-    for _, sp in ipairs(list) do if sp.decision ~= "train" then display[#display + 1] = sp end end
+    if away then
+        display = list  -- already ordered: ready Train, ready Skip, then by level
+    else
+        for _, sp in ipairs(list) do if sp.decision == "train" then display[#display + 1] = sp end end
+        for _, sp in ipairs(list) do if sp.decision ~= "train" then display[#display + 1] = sp end end
+    end
 
     -- Every spell gets a row. Up to 14 are visible; scroll for the rest.
     local contentH = #display * ROW_H
@@ -468,13 +519,28 @@ function ns.Refresh()
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", rowContent, "TOPLEFT", 0, ry)
         r:SetPoint("TOPRIGHT", rowContent, "TOPRIGHT", 0, ry)
-        r.serviceIndex = s.index
+        r.serviceIndex = (not away) and s.index or nil
+        r.spell = s
         r.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         r.name:SetText(s.name)
-        r.sub:SetText(s.hasRank and (L["Rank %d - %s"]):format(s.rank, ns.FormatMoney(s.cost)) or ns.FormatMoney(s.cost))
+        local sub = s.hasRank and (L["Rank %d - %s"]):format(s.rank, ns.FormatMoney(s.cost)) or ns.FormatMoney(s.cost)
+        local later = away and not s.ready
+        if later then sub = (L["Level %d"]):format(s.level) .. " - " .. sub end
+        r.sub:SetText(sub)
+        r.icon:SetDesaturated(later and true or false)
+        if later then r.name:SetTextColor(0.6, 0.6, 0.6) else r.name:SetTextColor(1, 1, 1) end
 
+        -- No tick boxes away from the trainer: nothing can be bought there.
+        r.icon:ClearAllPoints()
+        if away then
+            r.pick:Hide()
+            r.icon:SetPoint("LEFT", 0, 0)
+        else
+            r.pick:Show()
+            r.icon:SetPoint("LEFT", r.pick, "RIGHT", 6, 0)
+        end
         r.pick.spell = s
-        r.pick.check:SetShown(ns.IsPicked(s))
+        r.pick.check:SetShown((not away) and ns.IsPicked(s))
 
         local col = (s.decision == "train") and COLOR_TRAIN or COLOR_SKIP
         r.tag.spellName = s.name
@@ -495,9 +561,18 @@ function ns.Refresh()
     emptyText:ClearAllPoints()
     moreText:ClearAllPoints()
     if #list == 0 then
+        if away and not ns.HasSnapshot() then
+            emptyText:SetText(L["Visit your class trainer once so I know which spells it teaches."])
+        elseif away then
+            emptyText:SetText(L["Nothing waiting at your trainer."])
+        else
+            emptyText:SetText(L["Nothing new to learn right now."])
+        end
+        emptyText:SetWidth(Width() - 24)
+        emptyText:SetJustifyH("LEFT")
         emptyText:SetPoint("TOPLEFT", 12, y - 6)
         emptyText:Show()
-        y = y - 26
+        y = y - math.max(26, math.ceil(emptyText:GetStringHeight() or 14) + 12)
     else
         emptyText:Hide()
     end
@@ -510,7 +585,7 @@ function ns.Refresh()
         moreText:Hide()
     end
 
-    local trainCost, skipCost, trainCount = ns.Totals(list)
+    local trainCost, skipCost, trainCount = ns.Totals(now)
     y = y - 8
     costLabel:ClearAllPoints(); costLabel:SetPoint("TOPLEFT", 12, y)
     costValue:ClearAllPoints(); costValue:SetPoint("TOPRIGHT", -12, y)
@@ -531,7 +606,7 @@ function ns.Refresh()
     goldValue:SetText(ns.FormatMoney(money))
     y = y - 16
 
-    local picked = ns.PickedList(list)
+    local picked = away and {} or ns.PickedList(list)
     local pickCost = 0
     for _, s in ipairs(picked) do pickCost = pickCost + s.cost end
     pickLabel:ClearAllPoints(); pickValue:ClearAllPoints()
@@ -545,12 +620,50 @@ function ns.Refresh()
     else
         pickLabel:Hide(); pickValue:Hide()
     end
+
+    local riding = ns.RidingStatus and ns.RidingStatus()
+    if riding then
+        local rtext, enough = ns.RidingText(riding)
+        ridingLine.status = riding
+        ridingLine.text:SetWidth(Width() - 24)
+        ridingLine.text:SetText(rtext)
+        if enough then
+            ridingLine.text:SetTextColor(0.35, 0.85, 0.35)
+        else
+            ridingLine.text:SetTextColor(1, 0.75, 0.3)
+        end
+        local h = math.ceil(ridingLine.text:GetStringHeight() or 12)
+        y = y - 4
+        ridingLine:ClearAllPoints()
+        ridingLine:SetPoint("TOPLEFT", 12, y)
+        ridingLine:SetSize(Width() - 24, h)
+        ridingLine:Show()
+        y = y - h - 2
+    else
+        ridingLine.status = nil
+        ridingLine:Hide()
+    end
     y = y - 8
 
-    local text = ns.TA.confirming and ns.ConfirmText(list, money, ns.TA.confirming)
+    local text = (not away) and ns.TA.confirming and ns.ConfirmText(list, money, ns.TA.confirming)
     if ns.TA.confirming and not text then ns.TA.confirming = nil end
 
-    if text then
+    if away then
+        confirmText:Hide(); yesBtn:Hide(); noBtn:Hide()
+        learnBtn:Hide(); pickBtn:Hide(); clearBtn:Hide()
+        local snap = TrainerAdvisorCharDB.snapshot
+        if snap and snap.level then
+            awayNote:SetText((L["From your last trainer visit (level %d). Grey spells need a higher level. Go to your class trainer to learn them."]):format(snap.level))
+        else
+            awayNote:SetText(L["Talk to your class trainer and this window fills in."])
+        end
+        awayNote:ClearAllPoints()
+        awayNote:SetPoint("TOPLEFT", 12, y)
+        awayNote:SetWidth(Width() - 24)
+        awayNote:Show()
+        y = y - math.ceil(awayNote:GetStringHeight() or 24) - 12
+    elseif text then
+        awayNote:Hide()
         learnBtn:Hide(); pickBtn:Hide(); clearBtn:Hide()
         confirmText:ClearAllPoints()
         confirmText:SetPoint("TOPLEFT", 12, y)
@@ -567,6 +680,7 @@ function ns.Refresh()
         yesBtn:Show(); noBtn:Show()
         y = y - 34
     else
+        awayNote:Hide()
         confirmText:Hide(); yesBtn:Hide(); noBtn:Hide()
         if #picked > 0 then
             clearBtn:ClearAllPoints()
@@ -711,6 +825,28 @@ end
 
 function ns.Hide()
     panel:Hide()
+end
+
+-- The window away from the trainer (/ta, /ta next, minimap click). At the
+-- class trainer it is the normal panel.
+function ns.OpenWindow()
+    if ns.menu then ns.menu:Hide() end
+    if panel:IsShown() then return ns.Refresh() end
+    ns.Show()
+end
+
+function ns.ToggleWindow()
+    if panel:IsShown() then panel:Hide() else ns.OpenWindow() end
+end
+
+-- The trainer closed: close the panel, unless it's the away window that
+-- you opened yourself (for example while visiting a riding instructor).
+function ns.TrainerClosed()
+    if panel:IsShown() and panel.away then
+        ns.Refresh()
+    else
+        panel:Hide()
+    end
 end
 
 function ns.IsShown()
