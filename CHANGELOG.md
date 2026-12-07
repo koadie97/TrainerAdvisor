@@ -2,6 +2,12 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.15.0 (2026-12-07)
+- New **Filter** button on the panel, like the filter on Blizzard's trainer window. Tick what to list: **Available now**, **Needs a higher level** and **Already known**. Your choice is saved for that character.
+- Works at the trainer and in the `/ta` window. Spells you already know show a grey Known tag.
+- Visit your class trainer once after updating so the spells you already know get saved.
+- Needs only /reload.
+
 ## v0.14.0 (2026-12-07)
 - New spell window away from the trainer: type `/ta` (or `/ta next`) or click the minimap button, and the Trainer Advisor panel opens anywhere. It lists the spells waiting at your trainer with Train/Skip tags, costs and totals, then the spells coming at higher levels (greyed out, with the level they need). You can still flip tags there. Buying only works at the trainer, so the Learn buttons are hidden.
 - The window uses the list saved at your last class trainer visit. Visit once after updating so spell icons get saved too.

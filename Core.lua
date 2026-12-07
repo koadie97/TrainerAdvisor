@@ -37,6 +37,11 @@ local function InitDB()
     if c.enabled == nil then c.enabled = true end
     if c.levelUpSummary == nil then c.levelUpSummary = true end
     if c.showRiding == nil then c.showRiding = true end
+    -- Which spells the panel lists, like the filter on Blizzard's trainer.
+    c.filters = c.filters or {}
+    if c.filters.available == nil then c.filters.available = true end
+    if c.filters.later == nil then c.filters.later = true end
+    if c.filters.known == nil then c.filters.known = false end
     c.riding = c.riding or {}         -- [tier key] = { known = true, cost = copper } from riding instructors
     -- c.snapshot: the class trainer's list from your last visit (see ns.SaveTrainerSnapshot)
 end
@@ -600,7 +605,8 @@ local function ReadServices(list)
     for i = 1, GetNumTrainerServices() do
         -- Forever order: name, type, icon, required level, rank text, category
         local name, serviceType, icon, reqLevel, subText = GetTrainerServiceInfo(i)
-        if type(name) == "string" and (serviceType == "available" or serviceType == "unavailable")
+        if type(name) == "string" and (serviceType == "available" or serviceType == "unavailable"
+                or serviceType == "used")
             and (not canaccessvalue or canaccessvalue(name)) then
             local key = name .. "#" .. ns.ParseRank(subText)
             if not list[key] then
@@ -611,33 +617,38 @@ local function ReadServices(list)
                     level = tonumber(reqLevel) or 0,
                     cost = (GetTrainerServiceCost and GetTrainerServiceCost(i)) or 0,
                     icon = icon,
+                    known = (serviceType == "used") or nil,
                 }
             end
         end
     end
 end
 
--- Spells you're too low for only show with the "unavailable" filter on.
--- If it's off, turn it on just long enough to read the list, then put it back.
+-- Spells you're too low for only show with the "unavailable" filter on, and
+-- spells you know only with "used" on. If either is off, turn it on just
+-- long enough to read the list, then put it back.
 function ns.SaveTrainerSnapshot()
     if not TA.trainerOpen or TA.learning or not IsClassTrainer() then return end
     if not (GetNumTrainerServices and GetTrainerServiceInfo) then return end
     local found = {}
     local ok = pcall(function()
-        local hadUnavailable = true
+        local flipped = {}
         if GetTrainerServiceTypeFilter and SetTrainerServiceTypeFilter then
-            local okF, shown = pcall(GetTrainerServiceTypeFilter, "unavailable")
-            hadUnavailable = not okF or shown
-            if not hadUnavailable then
-                TA.ignoreUpdatesUntil = GetTime() + 0.5
-                SetTrainerServiceTypeFilter("unavailable", 1)
+            for _, kind in ipairs({ "unavailable", "used" }) do
+                local okF, shown = pcall(GetTrainerServiceTypeFilter, kind)
+                if okF and not shown then
+                    TA.ignoreUpdatesUntil = GetTime() + 0.5
+                    SetTrainerServiceTypeFilter(kind, 1)
+                    flipped[#flipped + 1] = kind
+                end
             end
         end
-        ReadServices(found)
-        if not hadUnavailable then
+        local okR = pcall(ReadServices, found)
+        for _, kind in ipairs(flipped) do
             TA.ignoreUpdatesUntil = GetTime() + 0.5
-            SetTrainerServiceTypeFilter("unavailable", 0)
+            SetTrainerServiceTypeFilter(kind, 0)
         end
+        if not okR then error("read failed") end
     end)
     if not ok then return end
     local spells = {}
@@ -677,7 +688,7 @@ function ns.Waiting(level)
     local nextLevel, nextCount = nil, 0
     if not (snap and snap.spells) then return waiting, cost end
     for _, s in ipairs(snap.spells) do
-        if ns.Decide(s.name, s.rank) == "train" then
+        if not s.known and ns.Decide(s.name, s.rank) == "train" then
             if s.level <= level then
                 waiting[#waiting + 1] = s
                 cost = cost + s.cost
@@ -765,11 +776,13 @@ local function IconFor(s)
     return nil
 end
 
-function ns.AwayList(level)
+-- Returns four lists: learnable now (Train), learnable now (Skip), needs a
+-- higher level, and already known.
+function ns.AwayGroups(level)
     level = level or UnitLevel("player")
     local snap = TrainerAdvisorCharDB and TrainerAdvisorCharDB.snapshot
-    local readyTrain, readySkip, later = {}, {}, {}
-    if not (snap and snap.spells) then return {} end
+    local readyTrain, readySkip, later, known = {}, {}, {}, {}
+    if not (snap and snap.spells) then return readyTrain, readySkip, later, known end
     for _, s in ipairs(snap.spells) do
         local decision, reason = ns.Decide(s.name, s.rank)
         local e = {
@@ -777,7 +790,10 @@ function ns.AwayList(level)
             level = s.level or 0, icon = IconFor(s), decision = decision, reason = reason,
         }
         e.ready = e.level <= level
-        if not e.ready then
+        if s.known then
+            e.known, e.ready = true, nil
+            known[#known + 1] = e
+        elseif not e.ready then
             later[#later + 1] = e
         elseif decision == "train" then
             readyTrain[#readyTrain + 1] = e
@@ -785,11 +801,16 @@ function ns.AwayList(level)
             readySkip[#readySkip + 1] = e
         end
     end
-    local out = {}
-    for _, t in ipairs({ readyTrain, readySkip, later }) do
-        for _, e in ipairs(t) do out[#out + 1] = e end
-    end
-    return out
+    -- Newest ranks first among known spells, like a spellbook.
+    table.sort(known, function(a, b)
+        if a.level ~= b.level then return a.level > b.level end
+        return a.name < b.name
+    end)
+    return readyTrain, readySkip, later, known
+end
+
+function ns.Filters()
+    return TrainerAdvisorCharDB.filters
 end
 
 -- Riding ---------------------------------------------------------------

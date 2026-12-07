@@ -2,7 +2,7 @@
 ## Title: Trainer Advisor
 ## Notes: Marks each class trainer spell as Train or Skip for your spec, totals the cost, and learns the recommended ones in one click.
 ## Author: koadie97
-## Version: 0.14.0
+## Version: 0.15.0
 ## SavedVariables: TrainerAdvisorDB
 ## SavedVariablesPerCharacter: TrainerAdvisorCharDB
 

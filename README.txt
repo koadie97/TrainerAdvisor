@@ -1,4 +1,4 @@
-TRAINER ADVISOR  v0.14.0  (WoW Forever)
+TRAINER ADVISOR  v0.15.0  (WoW Forever)
 ========================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,
@@ -39,6 +39,8 @@ USE
   to open the same window anywhere: what's waiting at your trainer, Train or
   Skip, costs, and greyed-out spells for higher levels. It uses the list
   saved at your last class trainer visit. Buying only works at the trainer.
+- Click Filter at the top of the panel to choose what's listed: available
+  now, needs a higher level, already known.
 - From level 30 the panel shows what riding costs and how much more gold
   to save. /ta riding off hides it.
 - Right-click the minimap button for settings: turn the panel on or off,

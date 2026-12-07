@@ -23,6 +23,7 @@ local function Locked() return TrainerAdvisorCharDB and TrainerAdvisorCharDB.loc
 
 local COLOR_TRAIN = { 0.35, 0.85, 0.35 }
 local COLOR_SKIP  = { 0.95, 0.75, 0.25 }
+local COLOR_KNOWN = { 0.6, 0.6, 0.6 }
 
 local panel = CreateFrame("Frame", "TrainerAdvisorPanel", UIParent,
     BackdropTemplateMixin and "BackdropTemplate" or nil)
@@ -101,9 +102,101 @@ ns.lockBtn = lockBtn
 
 -- Spec button -------------------------------------------------------------
 
+-- Filter button, at the right end of the spec line. Opens our own small
+-- menu (not Blizzard's dropdown) to choose which spells are listed.
+local filterBtn = CreateFrame("Button", nil, panel, BackdropTemplateMixin and "BackdropTemplate" or nil)
+filterBtn:SetSize(58, 18)
+filterBtn:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", -9, -6)
+if filterBtn.SetBackdrop then
+    filterBtn:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    filterBtn:SetBackdropColor(1, 1, 1, 0.06)
+    filterBtn:SetBackdropBorderColor(1, 1, 1, 0.25)
+end
+filterBtn.text = filterBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+filterBtn.text:SetPoint("CENTER")
+filterBtn.text:SetText(L["Filter"] .. " v")
+filterBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L["Choose which spells to list"])
+    GameTooltip:Show()
+end)
+filterBtn:SetScript("OnLeave", GameTooltip_Hide)
+
+local filterMenu = CreateFrame("Frame", nil, panel, BackdropTemplateMixin and "BackdropTemplate" or nil)
+filterMenu:SetFrameStrata("DIALOG")
+filterMenu:SetClampedToScreen(true)
+filterMenu:EnableMouse(true)
+filterMenu:Hide()
+if filterMenu.SetBackdrop then
+    filterMenu:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    filterMenu:SetBackdropColor(0.06, 0.06, 0.07, 0.97)
+    filterMenu:SetBackdropBorderColor(0, 0, 0, 1)
+end
+
+local FILTERS = {
+    { key = "available", label = L["Available now"] },
+    { key = "later", label = L["Needs a higher level"] },
+    { key = "known", label = L["Already known"] },
+}
+local filterItems = {}
+local function RefreshFilterMenu()
+    local f = ns.Filters()
+    for _, item in ipairs(filterItems) do
+        local on = f[item.key]
+        item.text:SetText((on and "|cff5ad95a[x]|r  " or "|cff777777[ ]|r  ") .. item.label)
+    end
+end
+for i, def in ipairs(FILTERS) do
+    local b = CreateFrame("Button", nil, filterMenu)
+    b:SetHeight(22)
+    b:SetPoint("TOPLEFT", 1, -4 - (i - 1) * 22)
+    b:SetPoint("TOPRIGHT", -1, -4 - (i - 1) * 22)
+    b.hl = b:CreateTexture(nil, "HIGHLIGHT")
+    b.hl:SetAllPoints()
+    b.hl:SetColorTexture(1, 1, 1, 0.08)
+    b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    b.text:SetPoint("LEFT", 10, 0)
+    b.text:SetJustifyH("LEFT")
+    b.key = def.key
+    b.label = def.label
+    b:SetScript("OnClick", function(self)
+        local f = ns.Filters()
+        f[self.key] = not f[self.key]
+        RefreshFilterMenu()
+        ns.Refresh()
+    end)
+    filterItems[i] = b
+end
+filterMenu:SetSize(190, 8 + #FILTERS * 22)
+
+filterBtn:SetScript("OnClick", function(self)
+    if filterMenu:IsShown() then return filterMenu:Hide() end
+    GameTooltip:Hide()
+    RefreshFilterMenu()
+    filterMenu:ClearAllPoints()
+    filterMenu:SetPoint("TOPRIGHT", self, "BOTTOMRIGHT", 0, -2)
+    filterMenu:Show()
+end)
+
+-- Close the filter menu when clicking anywhere else.
+filterMenu:RegisterEvent("GLOBAL_MOUSE_DOWN")
+filterMenu:SetScript("OnEvent", function(self)
+    if self:IsShown() and not self:IsMouseOver() and not filterBtn:IsMouseOver() then
+        self:Hide()
+    end
+end)
+
 local specBtn = CreateFrame("Button", nil, panel)
 specBtn:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 9, -6)
-specBtn:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", -9, -6)
+specBtn:SetPoint("TOPRIGHT", filterBtn, "TOPLEFT", -6, 0)
 specBtn:SetHeight(18)
 local specText = specBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 specText:SetPoint("LEFT")
@@ -242,13 +335,15 @@ local function RowOnEnter(self)
     if not self.serviceIndex then
         -- Away from the trainer: what we saved at the last visit.
         GameTooltip:SetText(s.hasRank and (L["%s (Rank %d)"]):format(s.name, s.rank) or s.name)
-        if s.ready then
+        if s.known then
+            GameTooltip:AddLine(L["You already know this."], 0.7, 0.7, 0.7, true)
+        elseif s.ready then
             GameTooltip:AddLine(L["You can learn this at your trainer now."], 0.35, 0.85, 0.35, true)
         else
             GameTooltip:AddLine((L["Needs level %d."]):format(s.level), 1, 0.33, 0.33, true)
         end
-        GameTooltip:AddLine((L["Cost: %s"]):format(ns.FormatMoney(s.cost)), 1, 1, 1)
-        if s.reason then GameTooltip:AddLine(s.reason, 0.8, 0.8, 0.8, true) end
+        if not s.known then GameTooltip:AddLine((L["Cost: %s"]):format(ns.FormatMoney(s.cost)), 1, 1, 1) end
+        if s.reason and not s.known then GameTooltip:AddLine(s.reason, 0.8, 0.8, 0.8, true) end
     elseif GameTooltip.SetTrainerService then
         GameTooltip:SetTrainerService(self.serviceIndex)
     else
@@ -470,24 +565,33 @@ function ns.Refresh()
 
     local away = not (ns.TA.trainerOpen and ns.IsClassTrainer())
     panel.away = away
-    local list = away and ns.AwayList() or ns.Scan()
-    -- Only spells you can learn right now count towards the totals.
-    local now = list
+    -- "list" (and "now") are the spells you can learn right now: from the
+    -- open trainer, or from the saved list when away. Only these count
+    -- towards the totals. Spells for higher levels and spells you know come
+    -- from the list saved at your last visit, and only show if the filter
+    -- says so.
+    local readyTrain, readySkip, later, known = ns.AwayGroups()
+    local list = {}
     if away then
-        now = {}
-        for _, sp in ipairs(list) do if sp.ready then now[#now + 1] = sp end end
+        for _, sp in ipairs(readyTrain) do list[#list + 1] = sp end
+        for _, sp in ipairs(readySkip) do list[#list + 1] = sp end
+    else
+        list = ns.Scan()
     end
+    local now = list
 
     -- Train spells first, then Skip, each in the trainer's own order. This is
     -- worked out on every refresh, so a flipped tag moves to its group straight
     -- away (you can scroll to it).
+    local f = ns.Filters()
     local display = {}
-    if away then
-        display = list  -- already ordered: ready Train, ready Skip, then by level
-    else
+    if f.available then
         for _, sp in ipairs(list) do if sp.decision == "train" then display[#display + 1] = sp end end
         for _, sp in ipairs(list) do if sp.decision ~= "train" then display[#display + 1] = sp end end
     end
+    if f.later then for _, sp in ipairs(later) do display[#display + 1] = sp end end
+    if f.known then for _, sp in ipairs(known) do display[#display + 1] = sp end end
+    if filterMenu:IsShown() then RefreshFilterMenu() end
 
     -- Every spell gets a row. Up to 14 are visible; scroll for the rest.
     local contentH = #display * ROW_H
@@ -519,34 +623,44 @@ function ns.Refresh()
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", rowContent, "TOPLEFT", 0, ry)
         r:SetPoint("TOPRIGHT", rowContent, "TOPRIGHT", 0, ry)
-        r.serviceIndex = (not away) and s.index or nil
+        -- Only rows from the open trainer have a service index (and can be bought).
+        r.serviceIndex = s.index
         r.spell = s
         r.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         r.name:SetText(s.name)
         local sub = s.hasRank and (L["Rank %d - %s"]):format(s.rank, ns.FormatMoney(s.cost)) or ns.FormatMoney(s.cost)
-        local later = away and not s.ready
-        if later then sub = (L["Level %d"]):format(s.level) .. " - " .. sub end
+        local isLater = s.ready == false
+        if isLater then sub = (L["Level %d"]):format(s.level) .. " - " .. sub end
+        if s.known then sub = s.hasRank and (L["Rank %d"]):format(s.rank) or "" end
         r.sub:SetText(sub)
-        r.icon:SetDesaturated(later and true or false)
-        if later then r.name:SetTextColor(0.6, 0.6, 0.6) else r.name:SetTextColor(1, 1, 1) end
+        r.icon:SetDesaturated(isLater and true or false)
+        if isLater then
+            r.name:SetTextColor(0.6, 0.6, 0.6)
+        elseif s.known then
+            r.name:SetTextColor(0.75, 0.75, 0.75)
+        else
+            r.name:SetTextColor(1, 1, 1)
+        end
 
-        -- No tick boxes away from the trainer: nothing can be bought there.
+        -- Tick boxes only for spells you can buy here and now.
         r.icon:ClearAllPoints()
         if away then
             r.pick:Hide()
             r.icon:SetPoint("LEFT", 0, 0)
         else
-            r.pick:Show()
+            r.pick:SetShown(s.index ~= nil)
             r.icon:SetPoint("LEFT", r.pick, "RIGHT", 6, 0)
         end
         r.pick.spell = s
-        r.pick.check:SetShown((not away) and ns.IsPicked(s))
+        r.pick.check:SetShown(s.index ~= nil and ns.IsPicked(s))
 
         local col = (s.decision == "train") and COLOR_TRAIN or COLOR_SKIP
-        r.tag.spellName = s.name
+        if s.known then col = COLOR_KNOWN end
+        r.tag.spellName = (not s.known) and s.name or nil
         r.tag.rank = s.rank
         r.tag.reason = s.reason
-        r.tag.text:SetText(s.decision == "train" and L["Train"] or L["Skip"])
+        r.tag:SetEnabled(not s.known)
+        r.tag.text:SetText(s.known and L["Known"] or (s.decision == "train" and L["Train"] or L["Skip"]))
         r.tag.text:SetTextColor(col[1], col[2], col[3])
         if r.tag.SetBackdrop then
             r.tag:SetBackdropColor(col[1], col[2], col[3], 0.15)
@@ -560,9 +674,11 @@ function ns.Refresh()
 
     emptyText:ClearAllPoints()
     moreText:ClearAllPoints()
-    if #list == 0 then
+    if #display == 0 then
         if away and not ns.HasSnapshot() then
             emptyText:SetText(L["Visit your class trainer once so I know which spells it teaches."])
+        elseif #list > 0 or (not f.later and #later > 0) or (not f.known and #known > 0) then
+            emptyText:SetText(L["Your filter hides every spell. Click Filter to show more."])
         elseif away then
             emptyText:SetText(L["Nothing waiting at your trainer."])
         else
@@ -576,7 +692,7 @@ function ns.Refresh()
     else
         emptyText:Hide()
     end
-    if contentH > areaH then
+    if contentH > areaH then -- (count below is what the filter shows)
         moreText:SetText((L["Scroll or drag the bar to see all %d spells."]):format(#display))
         moreText:SetPoint("TOPLEFT", 12, y - 4)
         moreText:Show()
@@ -653,7 +769,7 @@ function ns.Refresh()
         learnBtn:Hide(); pickBtn:Hide(); clearBtn:Hide()
         local snap = TrainerAdvisorCharDB.snapshot
         if snap and snap.level then
-            awayNote:SetText((L["From your last trainer visit (level %d). Grey spells need a higher level. Go to your class trainer to learn them."]):format(snap.level))
+            awayNote:SetText((L["From your last trainer visit (level %d). Grey spells need a higher level. Use Filter to choose what's listed. Go to your class trainer to learn them."]):format(snap.level))
         else
             awayNote:SetText(L["Talk to your class trainer and this window fills in."])
         end
