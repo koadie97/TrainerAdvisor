@@ -1,0 +1,21 @@
+name: Suggest a feature
+description: An idea to make Trainer Advisor better.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like the addon to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+      description: When would you use it? What does it save you?
+  - type: input
+    id: class
+    attributes:
+      label: Your class (optional)

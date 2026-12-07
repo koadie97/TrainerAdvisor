@@ -1,0 +1,47 @@
+name: Help translate
+description: Translate Trainer Advisor's text into your language.
+title: "[Translation] "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! All the addon's text is listed in [Locales/enUS.lua](https://github.com/koadie97/TrainerAdvisor/blob/main/Locales/enUS.lua).
+
+        1. Open that file and copy everything.
+        2. Replace each `true` with your text in quotes, like `["Train"] = "Lernen",`
+        3. Keep `%s` and `%d` exactly as they are (the addon fills them in), and leave colour codes such as `|cffffffff` alone.
+        4. Leave a line as `true` if you're not sure. It will stay in English.
+        5. Paste the result below. You don't need to translate everything at once.
+
+        Spell names don't need translating: the game shows them in your language.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Deutsch (deDE)
+        - Français (frFR)
+        - Español - España (esES)
+        - Español - México (esMX)
+        - Português - Brasil (ptBR)
+        - Italiano (itIT)
+        - Русский (ruRU)
+        - 한국어 (koKR)
+        - 简体中文 (zhCN)
+        - 繁體中文 (zhTW)
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Your translation
+      description: Paste the translated file here.
+      render: lua
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? (optional)
+      description: Spells that showed the wrong tag in your language, text that didn't fit, etc.

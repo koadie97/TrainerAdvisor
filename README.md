@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.11.1, see [what changed](CHANGELOG.md))
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.12.0, see [what changed](CHANGELOG.md))
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -16,7 +16,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 2. Unzip the file into your Forever AddOns folder, so you end up with a `TrainerAdvisor` folder there:
    - Windows: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
    - Mac: `Applications/World of Warcraft/_forever_/Interface/AddOns/`
-3. Inside the `TrainerAdvisor` folder you should see `TrainerAdvisor.toc`, `Data.lua`, `Core.lua`, `UI.lua` and `Minimap.lua`. If you see a `TrainerAdvisor` folder inside another one, move the inner one up a level.
+3. Inside the `TrainerAdvisor` folder you should see `TrainerAdvisor.toc`, a `Locales` folder, and files such as `Core.lua` and `UI.lua`. If you see a `TrainerAdvisor` folder inside another one, move the inner one up a level.
 4. Start WoW. On the character screen, click **AddOns** and make sure Trainer Advisor is ticked.
 
 ## Use
@@ -54,4 +54,18 @@ The Train and Skip picks follow Method.gg's Recommended Leveling Spells for **al
 
 Each spec also keeps its own talent spells on Train at every rank, such as Moonkin Form for Balance druids or Mind Flay for Shadow priests.
 
-**See a wrong Train or Skip tag?** Only Hunter and Paladin have been tested in game so far, so reports from other classes help a lot. [Open an issue](https://github.com/koadie97/TrainerAdvisor/issues/new) or leave a comment with your class, spec, level, the spell and rank, and which tag you expected.
+## Help make it better
+
+Only Hunter and Paladin have been tested in game so far, so reports from other classes help a lot. Each link opens a short form (you need a free GitHub account):
+
+- **[Report a wrong Train or Skip tag](https://github.com/koadie97/TrainerAdvisor/issues/new?template=wrong-tag.yml)**: class, spec, level, the spell and rank, and which tag you expected.
+- **[Suggest a feature](https://github.com/koadie97/TrainerAdvisor/issues/new?template=feature.yml)**
+- **[Help translate](https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml)**
+
+No GitHub account? Leave a comment on the CurseForge page instead.
+
+## Languages
+
+The addon's text is English for now, and ready for translations. Every text it shows is listed in [Locales/enUS.lua](Locales/enUS.lua); the [translate form](https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml) explains how to send one in.
+
+**Non-English game clients:** the panel, costs, buttons and picking spells all work, but the Train and Skip picks are stored by English spell name. On a German, French or other client every spell shows **Train** for now, and you can still flip tags yourself. Making the picks work in every language is planned.

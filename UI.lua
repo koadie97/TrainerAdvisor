@@ -3,6 +3,7 @@
 -- replace fonts (EllesmereUI, ElvUI and others) restyle it automatically.
 
 local _, ns = ...
+local L = ns.L
 
 local ROW_H = 34
 -- Default size, and the limits for resizing with the corner grip.
@@ -87,11 +88,11 @@ end)
 lockBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     if Locked() then
-        GameTooltip:SetText("Locked")
-        GameTooltip:AddLine("Click to unlock, so you can drag the title to move the panel and the corner to resize it.", 1, 1, 1, true)
+        GameTooltip:SetText(L["Locked"])
+        GameTooltip:AddLine(L["Click to unlock, so you can drag the title to move the panel and the corner to resize it."], 1, 1, 1, true)
     else
-        GameTooltip:SetText("Unlocked")
-        GameTooltip:AddLine("Drag the title to move the panel and the bottom-right corner to resize it. Click to lock it in place.", 1, 1, 1, true)
+        GameTooltip:SetText(L["Unlocked"])
+        GameTooltip:AddLine(L["Drag the title to move the panel and the bottom-right corner to resize it. Click to lock it in place."], 1, 1, 1, true)
     end
     GameTooltip:Show()
 end)
@@ -128,7 +129,7 @@ specBtn:SetScript("OnClick", function()
 end)
 specBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Click to choose which spec's list to use")
+    GameTooltip:SetText(L["Click to choose which spec's list to use"])
     GameTooltip:Show()
 end)
 specBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -289,8 +290,8 @@ local function GetRow(i)
     r.pick:SetScript("OnClick", PickOnClick)
     r.pick:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Pick this spell")
-        GameTooltip:AddLine("Tick the spells you want, then press Learn picked to buy only those. Train or Skip doesn't matter here.", 1, 1, 1, true)
+        GameTooltip:SetText(L["Pick this spell"])
+        GameTooltip:AddLine(L["Tick the spells you want, then press Learn picked to buy only those. Train or Skip doesn't matter here."], 1, 1, 1, true)
         GameTooltip:Show()
     end)
     r.pick:SetScript("OnLeave", GameTooltip_Hide)
@@ -316,7 +317,7 @@ local function GetRow(i)
     r.tag:SetScript("OnClick", RowTagOnClick)
     r.tag:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Click the row or this tag to switch between Train and Skip")
+        GameTooltip:SetText(L["Click the row or this tag to switch between Train and Skip"])
         if self.reason then GameTooltip:AddLine(self.reason, 1, 1, 1) end
         GameTooltip:Show()
     end)
@@ -341,24 +342,24 @@ end
 -- Footer ----------------------------------------------------------------
 
 local emptyText = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-emptyText:SetText("Nothing new to learn right now.")
+emptyText:SetText(L["Nothing new to learn right now."])
 
 local moreText = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 
 local costLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-costLabel:SetText("Recommended cost")
+costLabel:SetText(L["Recommended cost"])
 local costValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
 local saveLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-saveLabel:SetText("Saved by skipping")
+saveLabel:SetText(L["Saved by skipping"])
 local saveValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
 local goldLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-goldLabel:SetText("Your gold")
+goldLabel:SetText(L["Your gold"])
 local goldValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
 local pickLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-pickLabel:SetText("Picked cost")
+pickLabel:SetText(L["Picked cost"])
 local pickValue = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
 local learnBtn = CreateFrame("Button", "TrainerAdvisorLearnButton", panel, "UIPanelButtonTemplate")
@@ -373,11 +374,11 @@ pickBtn:SetScript("OnClick", function() ns.ConfirmLearn("picked") end)
 local clearBtn = CreateFrame("Button", "TrainerAdvisorClearPickedButton", panel, "UIPanelButtonTemplate")
 clearBtn:SetHeight(24)
 clearBtn:SetWidth(64)
-clearBtn:SetText("Clear")
+clearBtn:SetText(L["Clear"])
 clearBtn:SetScript("OnClick", function() ns.ClearPicked(); ns.Refresh() end)
 clearBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Untick every picked spell")
+    GameTooltip:SetText(L["Untick every picked spell"])
     GameTooltip:Show()
 end)
 clearBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -389,12 +390,12 @@ confirmText:SetWordWrap(true)
 
 local yesBtn = CreateFrame("Button", "TrainerAdvisorConfirmLearn", panel, "UIPanelButtonTemplate")
 yesBtn:SetHeight(24)
-yesBtn:SetText("Learn")
+yesBtn:SetText(L["Learn"])
 yesBtn:SetScript("OnClick", function() ns.AcceptConfirm() end)
 
 local noBtn = CreateFrame("Button", "TrainerAdvisorConfirmCancel", panel, "UIPanelButtonTemplate")
 noBtn:SetHeight(24)
-noBtn:SetText(CANCEL or "Cancel")
+noBtn:SetText(CANCEL or L["Cancel"])
 noBtn:SetScript("OnClick", function() ns.CancelConfirm() end)
 
 -- Placement --------------------------------------------------------------
@@ -423,9 +424,9 @@ function ns.Refresh()
     local specKey, specName, isAuto = ns.GetSpec()
     title:SetText("Trainer Advisor")
     if specName then
-        specText:SetText(("Spec: |cffffffff%s|r%s"):format(specName, isAuto and " (from your talents)" or " (chosen by you)"))
+        specText:SetText((L["Spec: |cffffffff%s|r%s"]):format(L[specName], isAuto and L[" (from your talents)"] or L[" (chosen by you)"]))
     else
-        specText:SetText("No list for your class yet, so every spell shows Train.")
+        specText:SetText(L["No list for your class yet, so every spell shows Train."])
     end
 
     local list = ns.Scan()
@@ -470,7 +471,7 @@ function ns.Refresh()
         r.serviceIndex = s.index
         r.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         r.name:SetText(s.name)
-        r.sub:SetText(s.hasRank and ("Rank %d - %s"):format(s.rank, ns.FormatMoney(s.cost)) or ns.FormatMoney(s.cost))
+        r.sub:SetText(s.hasRank and (L["Rank %d - %s"]):format(s.rank, ns.FormatMoney(s.cost)) or ns.FormatMoney(s.cost))
 
         r.pick.spell = s
         r.pick.check:SetShown(ns.IsPicked(s))
@@ -479,7 +480,7 @@ function ns.Refresh()
         r.tag.spellName = s.name
         r.tag.rank = s.rank
         r.tag.reason = s.reason
-        r.tag.text:SetText(s.decision == "train" and "Train" or "Skip")
+        r.tag.text:SetText(s.decision == "train" and L["Train"] or L["Skip"])
         r.tag.text:SetTextColor(col[1], col[2], col[3])
         if r.tag.SetBackdrop then
             r.tag:SetBackdropColor(col[1], col[2], col[3], 0.15)
@@ -501,7 +502,7 @@ function ns.Refresh()
         emptyText:Hide()
     end
     if contentH > areaH then
-        moreText:SetText(("Scroll or drag the bar to see all %d spells."):format(#display))
+        moreText:SetText((L["Scroll or drag the bar to see all %d spells."]):format(#display))
         moreText:SetPoint("TOPLEFT", 12, y - 4)
         moreText:Show()
         y = y - 20
@@ -523,7 +524,7 @@ function ns.Refresh()
     y = y - 16
     saveLabel:ClearAllPoints(); saveLabel:SetPoint("TOPLEFT", 12, y)
     saveValue:ClearAllPoints(); saveValue:SetPoint("TOPRIGHT", -12, y)
-    saveValue:SetText(skipCost > 0 and ns.FormatMoney(skipCost) or "Nothing to skip")
+    saveValue:SetText(skipCost > 0 and ns.FormatMoney(skipCost) or L["Nothing to skip"])
     y = y - 16
     goldLabel:ClearAllPoints(); goldLabel:SetPoint("TOPLEFT", 12, y)
     goldValue:ClearAllPoints(); goldValue:SetPoint("TOPRIGHT", -12, y)
@@ -573,7 +574,7 @@ function ns.Refresh()
             pickBtn:ClearAllPoints()
             pickBtn:SetPoint("TOPLEFT", 10, y)
             pickBtn:SetPoint("TOPRIGHT", clearBtn, "TOPLEFT", -6, 0)
-            pickBtn:SetText(ns.TA.learning and "Learning..." or ("Learn picked (%d)"):format(#picked))
+            pickBtn:SetText(ns.TA.learning and L["Learning..."] or (L["Learn picked (%d)"]):format(#picked))
             pickBtn:SetEnabled(not ns.TA.learning)
             clearBtn:SetEnabled(not ns.TA.learning)
             pickBtn:Show(); clearBtn:Show()
@@ -585,11 +586,11 @@ function ns.Refresh()
         learnBtn:SetPoint("TOPLEFT", 10, y)
         learnBtn:SetPoint("TOPRIGHT", -10, y)
         if ns.TA.learning then
-            learnBtn:SetText("Learning...")
+            learnBtn:SetText(L["Learning..."])
         elseif trainCount > 0 then
-            learnBtn:SetText(("Learn recommended (%d)"):format(trainCount))
+            learnBtn:SetText((L["Learn recommended (%d)"]):format(trainCount))
         else
-            learnBtn:SetText("Learn recommended")
+            learnBtn:SetText(L["Learn recommended"])
         end
         learnBtn:SetEnabled(trainCount > 0 and not ns.TA.learning)
         learnBtn:Show()
@@ -652,8 +653,8 @@ grip:SetScript("OnMouseUp", GripStop)
 grip:SetScript("OnHide", GripStop)
 grip:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetText("Drag to resize")
-    GameTooltip:AddLine("Sideways for width, up or down for how many spells show.", 1, 1, 1, true)
+    GameTooltip:SetText(L["Drag to resize"])
+    GameTooltip:AddLine(L["Sideways for width, up or down for how many spells show."], 1, 1, 1, true)
     GameTooltip:Show()
 end)
 grip:SetScript("OnLeave", GameTooltip_Hide)

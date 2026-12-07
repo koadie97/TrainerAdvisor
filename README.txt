@@ -1,5 +1,5 @@
-TRAINER ADVISOR  v0.6.4  (WoW Forever)
-=======================================
+TRAINER ADVISOR  v0.12.0  (WoW Forever)
+========================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,
 based on Method.gg's recommended leveling spells. It adds up the cost and buys
@@ -12,7 +12,7 @@ INSTALL
      Windows: C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
      Mac:     Applications/World of Warcraft/_forever_/Interface/AddOns/
    Inside the TrainerAdvisor folder you should see TrainerAdvisor.toc,
-   Data.lua, Core.lua and UI.lua.
+   a Locales folder, and files such as Core.lua and UI.lua.
    If you see TrainerAdvisor\TrainerAdvisor\..., move the inner folder up one level.
 3. Start WoW. On the character screen, click AddOns and make sure
    Trainer Advisor is ticked. If it says "Out of date", tick
@@ -81,8 +81,18 @@ for all nine classes. Each spec also keeps its own talent spells on
 Train at every rank, such as Moonkin Form for Balance druids or Mind
 Flay for Shadow priests.
 
-SEE A WRONG TRAIN OR SKIP TAG?
+HELP MAKE IT BETTER
+-------------------
 Only Hunter and Paladin have been tested in game so far, so reports
-from other classes help a lot. Please report it on CurseForge or at
-https://github.com/koadie97/TrainerAdvisor/issues with your class,
+from other classes help a lot. Short forms on GitHub:
+  Wrong Train/Skip tag:  https://github.com/koadie97/TrainerAdvisor/issues/new?template=wrong-tag.yml
+  Suggest a feature:     https://github.com/koadie97/TrainerAdvisor/issues/new?template=feature.yml
+  Help translate:        https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml
+Or leave a comment on CurseForge. For a wrong tag, give your class,
 spec, level, the spell and rank, and which tag you expected.
+
+LANGUAGES
+---------
+The text is English for now and ready for translations (see
+Locales\enUS.lua). On non-English game clients the Train and Skip picks
+don't apply yet, so every spell shows Train; you can still flip tags.

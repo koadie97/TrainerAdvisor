@@ -2,6 +2,13 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.12.0 (2026-12-07)
+- Ready for translations: all of the addon's text now comes from one list (Locales/enUS.lua), so other languages can be added easily. Want to help? Use the "Help translate" form on GitHub.
+- New GitHub forms: report a wrong Train or Skip tag, suggest a feature, or help translate. Links are on the GitHub and CurseForge pages.
+- Nothing changes in game for English players.
+- Note for non-English game clients: Train and Skip picks still use English spell names, so every spell shows Train for now. A fix is planned.
+- Needs a full game restart (new files).
+
 ## v0.11.1 (2026-12-05)
 - Druid, Mage, Priest, Rogue, Shaman and Warlock now use your spec: once you've taken a talent spell (for example Moonkin Form, Mind Flay or Conflagrate), its higher ranks show Train instead of Skip. Other specs still see them as Skip, following Method.gg.
 - Warrior is unchanged, since its talent spells were already Train.

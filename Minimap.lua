@@ -3,6 +3,7 @@
 -- itself) is modified, so this cannot taint the Blizzard UI.
 
 local _, ns = ...
+local L = ns.L
 
 local RADIUS_PAD = 10
 local DEFAULT_ANGLE = 200
@@ -82,26 +83,26 @@ end)
 
 local function SpecLine()
     local _, specName, isAuto = ns.GetSpec()
-    if not specName then return "No list for your class yet" end
-    return specName .. (isAuto and " (from your talents)" or " (chosen by you)")
+    if not specName then return L["No list for your class yet"] end
+    return L[specName] .. (isAuto and L[" (from your talents)"] or L[" (chosen by you)"])
 end
 
 button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("Trainer Advisor" .. (ns.Version and ("  |cff999999v" .. ns.Version() .. "|r") or ""))
     local on = TrainerAdvisorCharDB and TrainerAdvisorCharDB.enabled
-    GameTooltip:AddLine("Panel: " .. (on and "|cff5ad95aOn|r" or "|cffff5555Off|r"), 1, 1, 1)
-    GameTooltip:AddLine("Spec: " .. SpecLine(), 1, 1, 1)
+    GameTooltip:AddLine(L["Panel: %s"]:format(on and ("|cff5ad95a" .. L["On"] .. "|r") or ("|cffff5555" .. L["Off"] .. "|r")), 1, 1, 1)
+    GameTooltip:AddLine(L["Spec: %s"]:format(SpecLine()), 1, 1, 1)
     if ns.Data.specs[select(2, UnitClass("player"))] then
         if not ns.HasSnapshot() then
-            GameTooltip:AddLine("Visit your class trainer to see what's waiting.", 0.7, 0.7, 0.7, true)
+            GameTooltip:AddLine(L["Visit your class trainer to see what's waiting."], 0.7, 0.7, 0.7, true)
         else
             local waiting, cost, nextLevel, nextCount = ns.Waiting()
             if #waiting == 0 then
-                GameTooltip:AddLine("Waiting at trainer: nothing", 1, 1, 1)
+                GameTooltip:AddLine(L["Waiting at trainer: nothing"], 1, 1, 1)
             else
                 local text, canAfford = ns.AffordText(waiting, cost)
-                GameTooltip:AddLine(("Waiting at trainer: %s, %s"):format(ns.Plural(#waiting, "spell"),
+                GameTooltip:AddLine((L["Waiting at trainer: %s, %s"]):format(ns.Plural(#waiting, "%d spell", "%d spells"),
                     ns.FormatMoney(cost)), 1, 1, 1)
                 if canAfford then
                     GameTooltip:AddLine(text, 0.35, 0.85, 0.35, true)
@@ -110,13 +111,13 @@ button:SetScript("OnEnter", function(self)
                 end
             end
             if nextLevel then
-                GameTooltip:AddLine(("Next: %s at level %d"):format(ns.Plural(nextCount, "spell"), nextLevel),
+                GameTooltip:AddLine((L["Next: %s at level %d"]):format(ns.Plural(nextCount, "%d spell", "%d spells"), nextLevel),
                     0.7, 0.7, 0.7)
             end
         end
     end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("Click for settings. Drag to move this button.", 0.7, 0.7, 0.7)
+    GameTooltip:AddLine(L["Click for settings. Drag to move this button."], 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
 button:SetScript("OnLeave", GameTooltip_Hide)
@@ -173,7 +174,7 @@ function ns.BuildMenu()
 
     list[#list + 1] = { header = "Trainer Advisor" .. (ns.Version and ("  |cff999999v" .. ns.Version() .. "|r") or "") }
     list[#list + 1] = {
-        text = Check(c.enabled) .. "Show the panel at class trainers",
+        text = Check(c.enabled) .. L["Show the panel at class trainers"],
         action = function()
             c.enabled = not c.enabled
             if c.enabled and ns.TA.trainerOpen and ns.IsClassTrainer() and ns.Show then ns.Show() end
@@ -181,69 +182,69 @@ function ns.BuildMenu()
         end,
     }
     list[#list + 1] = {
-        text = Check(c.locked) .. "Lock the panel (no moving or resizing)",
+        text = Check(c.locked) .. L["Lock the panel (no moving or resizing)"],
         action = function() ns.SetLocked(not c.locked) end,
     }
     list[#list + 1] = {
-        text = Check(c.levelUpSummary ~= false) .. "Say what's waiting when I level up",
+        text = Check(c.levelUpSummary ~= false) .. L["Say what's waiting when I level up"],
         action = function() c.levelUpSummary = not (c.levelUpSummary ~= false) end,
     }
-    list[#list + 1] = { header = "Panel size" }
+    list[#list + 1] = { header = L["Panel size"] }
     local current = ns.CurrentPreset and ns.CurrentPreset()
     for _, p in ipairs(ns.SIZE_PRESETS or {}) do
         list[#list + 1] = {
-            text = Check(current == p.name) .. ("%s (%d spells shown)"):format(p.name, p.rows),
+            text = Check(current == p.name) .. (L["%s (%d spells shown)"]):format(L[p.name], p.rows),
             action = function() ns.SetSize(p.width, p.rows) end,
         }
     end
     if not current then
         list[#list + 1] = {
-            text = Check(true) .. "Custom (set by dragging the corner)",
+            text = Check(true) .. L["Custom (set by dragging the corner)"],
             action = function() end,
         }
     end
     if specs then
-        list[#list + 1] = { header = "Which list to use" }
+        list[#list + 1] = { header = L["Which list to use"] }
         list[#list + 1] = {
-            text = Check(not c.specOverride) .. "Follow my talents",
+            text = Check(not c.specOverride) .. L["Follow my talents"],
             action = function() c.specOverride = nil end,
         }
         for _, s in ipairs(specs) do
             list[#list + 1] = {
-                text = Check(c.specOverride == s.key) .. s.name,
+                text = Check(c.specOverride == s.key) .. L[s.name],
                 action = function() c.specOverride = s.key end,
             }
         end
     end
     list[#list + 1] = { header = " " }
     list[#list + 1] = {
-        text = "Undo every tag I flipped",
+        text = L["Undo every tag I flipped"],
         closes = true,
         action = function()
             wipe(c.overrides)
-            ns.Print("Every tag you flipped is back to the recommendation.")
+            ns.Print(L["Every tag you flipped is back to the recommendation."])
         end,
     }
     list[#list + 1] = {
-        text = "Move the panel back next to the trainer",
+        text = L["Move the panel back next to the trainer"],
         closes = true,
         action = function()
             c.position = nil
-            ns.Print("The panel will open next to the trainer again.")
+            ns.Print(L["The panel will open next to the trainer again."])
         end,
     }
     list[#list + 1] = {
-        text = "Open the full settings page",
+        text = L["Open the full settings page"],
         closes = true,
         action = function() if ns.OpenOptions then ns.OpenOptions() end end,
     }
     list[#list + 1] = {
-        text = "Hide this minimap button",
+        text = L["Hide this minimap button"],
         closes = true,
         action = function()
             Settings().hide = true
             button:Hide()
-            ns.Print("Minimap button hidden. Type /ta minimap to show it again.")
+            ns.Print(L["Minimap button hidden. Type /ta minimap to show it again."])
         end,
     }
 

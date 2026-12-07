@@ -4,6 +4,7 @@
 -- working with EllesmereUI, ElvUI or any addon that restyles the trainer.
 
 local addonName, ns = ...
+local L = ns.L
 
 local TA = CreateFrame("Frame", "TrainerAdvisorCore")
 ns.TA = TA
@@ -16,6 +17,13 @@ local function Print(msg)
     DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
 end
 ns.Print = Print
+
+-- Picks the singular or plural text and fills in the number.
+-- Both texts must contain %d, e.g. "%d spell" and "%d spells".
+local function Plural(n, one, many)
+    return (n == 1 and L[one] or L[many]):format(n)
+end
+ns.Plural = Plural
 
 -- Saved settings ---------------------------------------------------------
 
@@ -110,7 +118,7 @@ end
 -- Returns "train" or "skip", plus the reason shown in the panel.
 function ns.Decide(spellName, rank)
     local override = TrainerAdvisorCharDB.overrides[spellName]
-    if override then return override, "You changed this one" end
+    if override then return override, L["You changed this one"] end
 
     local classRules = ns.Data.rules[ClassToken()]
     if not classRules then return "train", nil end
@@ -120,16 +128,16 @@ function ns.Decide(spellName, rank)
         or (classRules.common and classRules.common[spellName])
 
     if rule == "skip" then
-        return "skip", "Method.gg doesn't recommend this spell for leveling"
+        return "skip", L["Method.gg doesn't recommend this spell for leveling"]
     elseif rule == "first" then
         if rank <= 1 then return "train", nil end
-        return "skip", "Method.gg only recommends rank 1"
+        return "skip", L["Method.gg only recommends rank 1"]
     elseif type(rule) == "number" then
         if rank <= rule then return "train", nil end
-        return "skip", ("Method.gg only recommends ranks 1 to %d"):format(rule)
+        return "skip", (L["Method.gg only recommends ranks 1 to %d"]):format(rule)
     elseif type(rule) == "table" then
         if rule[rank] then return "train", nil end
-        return "skip", "Method.gg doesn't recommend this rank"
+        return "skip", L["Method.gg doesn't recommend this rank"]
     end
     return "train", nil
 end
@@ -348,11 +356,10 @@ local function FinishLearning(msg)
     TA.learning = false
     if TA.timeoutTimer then TA.timeoutTimer:Cancel() TA.timeoutTimer = nil end
     if learned > 0 then
-        Print(("Learned %d spell%s for %s."):format(learned, learned == 1 and "" or "s",
-            ns.FormatMoney(spent)))
+        Print(L["Learned %s for %s."]:format(Plural(learned, "%d spell", "%d spells"), ns.FormatMoney(spent)))
     end
     if #tooExpensive > 0 then
-        Print("Not enough money for: " .. table.concat(tooExpensive, ", ") .. ".")
+        Print(L["Not enough money for: "] .. table.concat(tooExpensive, ", ") .. ".")
     elseif msg then
         Print(msg)
     end
@@ -366,9 +373,9 @@ end
 
 function ns.LearnNext()
     if not TA.learning then return end
-    if not TA.trainerOpen then return FinishLearning("Stopped because the trainer window closed.") end
+    if not TA.trainerOpen then return FinishLearning(L["Stopped because the trainer window closed."]) end
     if InCombatLockdown and InCombatLockdown() then
-        return FinishLearning("Stopped because you entered combat.")
+        return FinishLearning(L["Stopped because you entered combat."])
     end
 
     steps = steps + 1
@@ -392,14 +399,14 @@ function ns.LearnNext()
             end
         end
     end
-    FinishLearning(learned == 0 and "Nothing left to learn here." or nil)
+    FinishLearning(learned == 0 and L["Nothing left to learn here."] or nil)
 end
 
 -- mode is "recommended" (default) or "picked".
 function ns.StartLearning(mode)
     if TA.learning then return end
     if InCombatLockdown and InCombatLockdown() then
-        return Print("You can't train during combat.")
+        return Print(L["You can't train during combat."])
     end
     attempted, learned, spent, steps, tooExpensive = {}, 0, 0, 0, {}
     learnMode = mode or "recommended"
@@ -442,26 +449,23 @@ function ns.Affordable(targets, money)
     return n, spent
 end
 
-local function Spells(n)
-    return n == 1 and "1 spell" or (n .. " spells")
-end
 
 function ns.ConfirmText(list, money, mode)
     local targets = Targets(list, mode)
     local count, cost = #targets, 0
     for _, s in ipairs(targets) do cost = cost + s.cost end
     if count == 0 then return nil end
-    local what = (mode == "picked") and ((count == 1) and "1 picked spell" or (count .. " picked spells"))
-        or Spells(count)
-    local text = ("Learn %s for %s?"):format(what, ns.FormatMoney(cost))
+    local what = (mode == "picked") and Plural(count, "%d picked spell", "%d picked spells")
+        or Plural(count, "%d spell", "%d spells")
+    local text = (L["Learn %s for %s?"]):format(what, ns.FormatMoney(cost))
     if cost > money then
         local n, spent = ns.Affordable(targets, money)
         if n == 0 then
-            return nil, ("You can't afford any of these yet. They cost %s and you have %s.")
+            return nil, (L["You can't afford any of these yet. They cost %s and you have %s."])
                 :format(ns.FormatMoney(cost), ns.FormatMoney(money))
         end
-        text = text .. ("\n\nYou have %s, so only %s can be bought (%s).")
-            :format(ns.FormatMoney(money), n == 1 and "1 of them" or (n .. " of them"), ns.FormatMoney(spent))
+        text = text .. (L["\n\nYou have %s, so only %s can be bought (%s)."])
+            :format(ns.FormatMoney(money), Plural(n, "%d of them", "%d of them"), ns.FormatMoney(spent))
     end
     return text
 end
@@ -608,23 +612,20 @@ function ns.Waiting(level)
 end
 
 local function SpellLabel(s)
-    if s.hasRank then return ("%s (Rank %d)"):format(s.name, s.rank) end
+    if s.hasRank then return (L["%s (Rank %d)"]):format(s.name, s.rank) end
     return s.name
 end
 
--- "You can afford them." or "You have 50s, enough for 2 of them."
+-- L["You can afford them."] or "You have 50s, enough for 2 of them."
 function ns.AffordText(waiting, cost, money)
     money = money or GetMoney()
-    if cost <= money then return "You can afford them.", true end
+    if cost <= money then return L["You can afford them."], true end
     local n = ns.Affordable(waiting, money)
     if n == 0 then
-        return ("You have %s, not enough for any yet."):format(ns.FormatMoney(money)), false
+        return (L["You have %s, not enough for any yet."]):format(ns.FormatMoney(money)), false
     end
-    return ("You have %s, enough for %d of them."):format(ns.FormatMoney(money), n), false
+    return (L["You have %s, enough for %d of them."]):format(ns.FormatMoney(money), n), false
 end
-
-local function Plural(n, word) return n == 1 and ("1 " .. word) or (n .. " " .. word .. "s") end
-ns.Plural = Plural
 
 -- One chat line after a level-up. Silent if nothing is waiting.
 function ns.LevelUpSummary(newLevel)
@@ -633,7 +634,7 @@ function ns.LevelUpSummary(newLevel)
     if not ns.HasSnapshot() then
         if not TA.toldNoSnapshot then
             TA.toldNoSnapshot = true
-            Print("Visit your class trainer once and I'll tell you what's waiting each time you level up.")
+            Print(L["Visit your class trainer once and I'll tell you what's waiting each time you level up."])
         end
         return
     end
@@ -643,29 +644,29 @@ function ns.LevelUpSummary(newLevel)
     for _, s in ipairs(waiting) do
         if s.level == newLevel then newCount = newCount + 1 end
     end
-    local fresh = newCount > 0 and (" (%d new)"):format(newCount) or ""
-    Print(("Level %d: %s waiting at your trainer%s, %s. %s Type /ta next for the list.")
-        :format(newLevel, Plural(#waiting, "recommended spell"), fresh,
+    local fresh = newCount > 0 and (L[" (%d new)"]):format(newCount) or ""
+    Print((L["Level %d: %s waiting at your trainer%s, %s. %s Type /ta next for the list."])
+        :format(newLevel, Plural(#waiting, "%d recommended spell", "%d recommended spells"), fresh,
             ns.FormatMoney(cost), (ns.AffordText(waiting, cost))))
 end
 
 function ns.PrintNext()
-    if not ns.Data.specs[ClassToken()] then return Print("No spell lists for your class yet.") end
+    if not ns.Data.specs[ClassToken()] then return Print(L["No spell lists for your class yet."]) end
     if not ns.HasSnapshot() then
-        return Print("Visit your class trainer once so I know which spells it teaches.")
+        return Print(L["Visit your class trainer once so I know which spells it teaches."])
     end
     local waiting, cost, nextLevel, nextCount = ns.Waiting()
     if #waiting == 0 then
-        Print("No recommended spells are waiting at your trainer right now.")
+        Print(L["No recommended spells are waiting at your trainer right now."])
     else
-        Print(("%s waiting at your trainer:"):format(Plural(#waiting, "recommended spell")))
+        Print((L["%s waiting at your trainer:"]):format(Plural(#waiting, "%d recommended spell", "%d recommended spells")))
         for _, s in ipairs(waiting) do
             Print(("  %s - %s"):format(SpellLabel(s), ns.FormatMoney(s.cost)))
         end
-        Print(("Total %s. %s"):format(ns.FormatMoney(cost), (ns.AffordText(waiting, cost))))
+        Print((L["Total %s. %s"]):format(ns.FormatMoney(cost), (ns.AffordText(waiting, cost))))
     end
     if nextLevel then
-        Print(("Next: %s at level %d."):format(Plural(nextCount, "more spell"), nextLevel))
+        Print((L["Next: %s at level %d."]):format(Plural(nextCount, "%d more spell", "%d more spells"), nextLevel))
     end
 end
 
@@ -723,7 +724,7 @@ TA:SetScript("OnEvent", function(self, event, arg1)
     elseif event == "PLAYER_MONEY" then
         if self.trainerOpen and not self.learning and ns.Refresh then ns.Refresh() end
     elseif event == "PLAYER_REGEN_DISABLED" then
-        if self.learning then FinishLearning("Stopped because you entered combat.") end
+        if self.learning then FinishLearning(L["Stopped because you entered combat."]) end
     elseif event == "PLAYER_LEVEL_UP" then
         -- arg1 is the new level; UnitLevel can still show the old one here.
         local newLevel = tonumber(arg1) or UnitLevel("player")
@@ -741,84 +742,84 @@ SlashCmdList.TRAINERADVISOR = function(msg)
 
     if cmd == "spec" then
         local specs = ns.Data.specs[ClassToken()]
-        if not specs then return Print("No spec lists for your class yet.") end
+        if not specs then return Print(L["No spec lists for your class yet."]) end
         if arg == "auto" or arg == "" then
             c.specOverride = nil
-            Print("Spec now follows your talents.")
+            Print(L["Spec now follows your talents."])
         else
             for _, s in ipairs(specs) do
                 if s.key:lower() == arg then
                     c.specOverride = s.key
-                    Print("Spec set to " .. s.name .. ".")
+                    Print(L["Spec set to %s."]:format(L[s.name]))
                     if ns.Refresh then ns.Refresh() end
                     return
                 end
             end
             local keys = {}
             for _, s in ipairs(specs) do keys[#keys + 1] = s.key:lower() end
-            Print("Type /ta spec followed by " .. table.concat(keys, ", ") .. " or auto.")
+            Print(L["Type /ta spec followed by %s or auto."]:format(table.concat(keys, ", ")))
         end
     elseif cmd == "reset" then
         wipe(c.overrides)
-        Print("Every tag you flipped is back to the recommendation.")
+        Print(L["Every tag you flipped is back to the recommendation."])
     elseif cmd == "unpin" or cmd == "attach" then
         c.position = nil
-        Print("Panel attached to the trainer window again.")
+        Print(L["Panel attached to the trainer window again."])
     elseif cmd == "minimap" then
         local m = TrainerAdvisorDB.minimap
         local hidden = m and m.hide
         if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(hidden and true or false) end
-        Print(hidden and "Minimap button shown." or "Minimap button hidden. Type /ta minimap to show it again.")
+        Print(hidden and L["Minimap button shown."] or L["Minimap button hidden. Type /ta minimap to show it again."])
     elseif cmd == "options" or cmd == "settings" or cmd == "config" then
         if ns.OpenOptions then ns.OpenOptions() end
         return
     elseif cmd == "next" then
         if arg == "off" then
             c.levelUpSummary = false
-            Print("No more level-up summaries. Type /ta next on to bring them back.")
+            Print(L["No more level-up summaries. Type /ta next on to bring them back."])
         elseif arg == "on" then
             c.levelUpSummary = true
-            Print("You'll get a summary of waiting spells each time you level up.")
+            Print(L["You'll get a summary of waiting spells each time you level up."])
         else
             ns.PrintNext()
         end
         return
     elseif cmd == "version" then
-        Print("Version " .. (ns.Version and ns.Version() or "?"))
+        Print(L["Version %s"]:format(ns.Version and ns.Version() or "?"))
         return
     elseif cmd == "lock" then
         if ns.SetLocked then ns.SetLocked(true) end
-        Print("Panel locked. Type /ta unlock to move or resize it again.")
+        Print(L["Panel locked. Type /ta unlock to move or resize it again."])
     elseif cmd == "unlock" then
         if ns.SetLocked then ns.SetLocked(false) end
-        Print("Panel unlocked. Drag the title to move it, and the bottom-right corner to resize it.")
+        Print(L["Panel unlocked. Drag the title to move it, and the bottom-right corner to resize it."])
     elseif cmd == "size" then
         if ns.ResetSize then ns.ResetSize() end
-        Print("The panel is back to its normal size.")
+        Print(L["The panel is back to its normal size."])
     elseif cmd == "off" then
         c.enabled = false
         if ns.Hide then ns.Hide() end
-        Print("Panel turned off. Type /ta on to turn it back on.")
+        Print(L["Panel turned off. Type /ta on to turn it back on."])
     elseif cmd == "on" then
         c.enabled = true
-        Print("Panel turned on.")
+        Print(L["Panel turned on."])
         if TA.trainerOpen and IsClassTrainer() and ns.Show then ns.Show() end
     else
-        Print("Version " .. (ns.Version and ns.Version() or "?") .. ". Commands:")
-        Print("/ta options - open the settings page (also in Options > AddOns)")
+        Print(L["Version %s. Commands:"]:format(ns.Version and ns.Version() or "?"))
+        Print(L["/ta options - open the settings page (also in Options > AddOns)"])
         local specs = ns.Data.specs[ClassToken()]
         local keys = {}
         for _, sp in ipairs(specs or {}) do keys[#keys + 1] = sp.key:lower() end
-        Print("/ta spec " .. (#keys > 0 and table.concat(keys, ", ") or "<spec>") .. " or auto - choose which list to use")
-        Print("/ta next - list the recommended spells waiting at your trainer (/ta next off stops the level-up line)")
-        Print("/ta reset - undo every tag you flipped")
-        Print("/ta attach - move the panel back next to the trainer")
-        Print("/ta on or /ta off - show or hide the panel")
-        Print("/ta minimap - show or hide the minimap button")
-        Print("/ta lock or /ta unlock - stop or allow moving and resizing the panel")
-        Print("/ta size - put the panel back to its normal size")
-        Print("Click a Train or Skip tag to flip it. Tick the box beside a spell to pick it, then press Learn picked to buy only those.")
-        Print("Drag the panel's title to move it.")
+        Print(L["/ta spec %s or auto - choose which list to use"]:format(#keys > 0 and table.concat(keys, ", ") or "<spec>"))
+        Print(L["/ta next - list the recommended spells waiting at your trainer (/ta next off stops the level-up line)"])
+        Print(L["/ta reset - undo every tag you flipped"])
+        Print(L["/ta attach - move the panel back next to the trainer"])
+        Print(L["/ta on or /ta off - show or hide the panel"])
+        Print(L["/ta minimap - show or hide the minimap button"])
+        Print(L["/ta lock or /ta unlock - stop or allow moving and resizing the panel"])
+        Print(L["/ta size - put the panel back to its normal size"])
+        Print(L["Click a Train or Skip tag to flip it. Tick the box beside a spell to pick it, then press Learn picked to buy only those."])
+        Print(L["Drag the panel's title to move it."])
     end
     if ns.Refresh then ns.Refresh() end
     if ns.RefreshOptions then ns.RefreshOptions() end

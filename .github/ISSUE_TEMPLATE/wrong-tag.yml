@@ -1,0 +1,59 @@
+name: Report a wrong Train or Skip tag
+description: A spell is marked Train when it should be Skip, or the other way round.
+title: "[Wrong tag] "
+labels: ["wrong tag"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Only Hunter and Paladin have been tested in game, so reports from other classes help a lot.
+        Tip: type `/ta version` in game to see your version.
+  - type: dropdown
+    id: class
+    attributes:
+      label: Class
+      options: [Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock, Warrior]
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Spec
+      description: The spec shown on the panel's Spec line, e.g. Balance or Beast Mastery.
+    validations:
+      required: true
+  - type: input
+    id: level
+    attributes:
+      label: Your level
+    validations:
+      required: true
+  - type: input
+    id: spell
+    attributes:
+      label: Spell and rank
+      description: e.g. Moonfire, Rank 4
+    validations:
+      required: true
+  - type: dropdown
+    id: shown
+    attributes:
+      label: What the addon showed
+      options: [Train, Skip]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it should be the other way
+      description: A link to the Method.gg page or a short reason is perfect.
+  - type: input
+    id: version
+    attributes:
+      label: Addon version
+      placeholder: "0.12.0"
+  - type: input
+    id: language
+    attributes:
+      label: Game language
+      placeholder: English
