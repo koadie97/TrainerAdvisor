@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon that sits next to your class trainer and mark
 
 ## Download
 
-**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.12.0, see [what changed](CHANGELOG.md))
+**[Download Trainer Advisor](https://github.com/koadie97/TrainerAdvisor/raw/main/download/TrainerAdvisor.zip)** (zip file, always the latest version, currently v0.13.0, see [what changed](CHANGELOG.md))
 
 Use this link rather than GitHub's green "Code > Download ZIP" button. That button gives the folder the wrong name, and WoW won't load it.
 
@@ -68,4 +68,4 @@ No GitHub account? Leave a comment on the CurseForge page instead.
 
 The addon's text is English for now, and ready for translations. Every text it shows is listed in [Locales/enUS.lua](Locales/enUS.lua); the [translate form](https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml) explains how to send one in.
 
-**Non-English game clients:** the panel, costs, buttons and picking spells all work, but the Train and Skip picks are stored by English spell name. On a German, French or other client every spell shows **Train** for now, and you can still flip tags yourself. Making the picks work in every language is planned.
+**Non-English game clients:** Train and Skip picks work in every language, because spells are matched by their game ID. If a spell shows the wrong tag in your language, please [report it](https://github.com/koadie97/TrainerAdvisor/issues/new?template=wrong-tag.yml) and mention your game language.

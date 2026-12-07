@@ -9,6 +9,7 @@
 local _, ns = ...
 
 ns.AddLocale("enUS", {
+    ["Checked %d spells: %d wrong IDs, %d unknown to the game."] = true,
     ["You changed this one"] = true,
     ["Method.gg doesn't recommend this spell for leveling"] = true,
     ["Method.gg only recommends rank 1"] = true,

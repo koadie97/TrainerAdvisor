@@ -2,6 +2,12 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.13.0 (2026-12-07)
+- Train and Skip picks now work on game clients in other languages (German, French, Spanish, Russian and so on). Spells are matched by their game ID, so the translated names are recognised.
+- Spells only Forever has, or any the game can't find, stay on Train in other languages. Please report any that look wrong.
+- New tester command `/ta checkids` (English client): checks the addon's spell ID list and prints any that don't match.
+- Needs a full game restart (new file).
+
 ## v0.12.0 (2026-12-07)
 - Ready for translations: all of the addon's text now comes from one list (Locales/enUS.lua), so other languages can be added easily. Want to help? Use the "Help translate" form on GitHub.
 - New GitHub forms: report a wrong Train or Skip tag, suggest a feature, or help translate. Links are on the GitHub and CurseForge pages.

@@ -1,4 +1,4 @@
-TRAINER ADVISOR  v0.12.0  (WoW Forever)
+TRAINER ADVISOR  v0.13.0  (WoW Forever)
 ========================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,
@@ -94,5 +94,5 @@ spec, level, the spell and rank, and which tag you expected.
 LANGUAGES
 ---------
 The text is English for now and ready for translations (see
-Locales\enUS.lua). On non-English game clients the Train and Skip picks
-don't apply yet, so every spell shows Train; you can still flip tags.
+Locales\enUS.lua). Train and Skip picks work on game clients in every
+language, because spells are matched by their game ID.

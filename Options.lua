@@ -8,7 +8,7 @@ local L = ns.L
 -- Written into the code too, because the game only re-reads the .toc
 -- (where the version also lives) on a full restart, not on /reload.
 -- This way /ta version always shows the code that is actually running.
-ns.CODE_VERSION = "0.12.0"
+ns.CODE_VERSION = "0.13.0"
 function ns.Version()
     return ns.CODE_VERSION
 end

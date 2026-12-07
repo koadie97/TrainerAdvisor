@@ -113,6 +113,81 @@ function ns.GetSpec()
     return specs[1].key, specs[1].name, true
 end
 
+-- Other languages --------------------------------------------------------
+-- The rules in Data.lua use English spell names. On a client in another
+-- language, the trainer shows translated names, so we look up each rule's
+-- spell IDs (SpellIDs.lua) and ask the game what the spell is called here.
+
+local SpellName = (C_Spell and C_Spell.GetSpellName)
+    or (GetSpellInfo and function(id) return (GetSpellInfo(id)) end)
+
+-- Every name the game gives for a list of IDs. Returns the name if all IDs
+-- that answer agree, nil if none answer, false if they disagree.
+local function NameFromIDs(list)
+    if not SpellName then return nil end
+    local found
+    for _, id in ipairs(list) do
+        local ok, n = pcall(SpellName, id)
+        if ok and type(n) == "string" and n ~= "" then
+            if found and found ~= n then return false end
+            found = n
+        end
+    end
+    return found
+end
+
+local englishNames  -- [name in your language] = English name (false if unclear)
+
+local function BuildEnglishNames()
+    englishNames = {}
+    local ids = ns.Data.spellIDs
+    if not ids then return end
+    for en, list in pairs(ids) do
+        local here = NameFromIDs(list)
+        if here and here ~= en then
+            if englishNames[here] == nil then
+                englishNames[here] = en
+            elseif englishNames[here] ~= en then
+                englishNames[here] = false  -- two English spells share this name
+            end
+        end
+    end
+end
+
+-- The English name the rules use for a spell name from the trainer.
+-- Roman numeral endings (rogue poisons, e.g. "Instant Poison IV") are kept.
+function ns.EnglishName(name)
+    if ns.locale == "enUS" or type(name) ~= "string" then return name end
+    if not englishNames then BuildEnglishNames() end
+    local en = englishNames[name]
+    if en then return en end
+    local base, numeral = name:match("^(.-)%s+([IVX]+)$")
+    if base and englishNames[base] then return englishNames[base] .. " " .. numeral end
+    return name
+end
+
+-- /ta checkids: on an English client, checks that every ID in SpellIDs.lua
+-- really is the spell it's listed under.
+function ns.CheckSpellIDs()
+    local ids = ns.Data.spellIDs or {}
+    local total, bad, missing = 0, {}, 0
+    for en, list in pairs(ids) do
+        total = total + 1
+        for _, id in ipairs(list) do
+            local ok, n = pcall(SpellName or function() end, id)
+            n = ok and n or nil
+            if not n then
+                missing = missing + 1
+            elseif n ~= en then
+                bad[#bad + 1] = ("%s: %d is %s"):format(en, id, n)
+            end
+        end
+    end
+    table.sort(bad)
+    Print(L["Checked %d spells: %d wrong IDs, %d unknown to the game."]:format(total, #bad, missing))
+    for _, line in ipairs(bad) do Print("  " .. line) end
+end
+
 -- Recommendation ---------------------------------------------------------
 
 -- Returns "train" or "skip", plus the reason shown in the panel.
@@ -124,8 +199,9 @@ function ns.Decide(spellName, rank)
     if not classRules then return "train", nil end
 
     local specKey = ns.GetSpec()
-    local rule = (specKey and classRules[specKey] and classRules[specKey][spellName])
-        or (classRules.common and classRules.common[spellName])
+    local key = ns.EnglishName(spellName)
+    local rule = (specKey and classRules[specKey] and classRules[specKey][key])
+        or (classRules.common and classRules.common[key])
 
     if rule == "skip" then
         return "skip", L["Method.gg doesn't recommend this spell for leveling"]
@@ -220,6 +296,7 @@ local function OnlyNonClassSpells()
     for i = 1, n do
         local name = GetTrainerServiceInfo(i)
         if type(name) == "string" and (not canaccessvalue or canaccessvalue(name)) then
+            name = ns.EnglishName(name)
             if not non[name] or shared[name] then return false end
         end
     end
@@ -783,6 +860,9 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         else
             ns.PrintNext()
         end
+        return
+    elseif cmd == "checkids" then
+        ns.CheckSpellIDs()
         return
     elseif cmd == "version" then
         Print(L["Version %s"]:format(ns.Version and ns.Version() or "?"))

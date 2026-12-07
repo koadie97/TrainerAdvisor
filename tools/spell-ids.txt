@@ -1,0 +1,484 @@
+Healing Touch | 5185 | 5186
+Mark of the Wild | 1126 | 5232
+Wrath | 5176 | 5177
+Moonfire | 8921 | 8924
+Rejuvenation | 774 | 1058
+Thorns | 467 | 782
+Entangling Roots | 339 | 1062
+Bear Form | 5487 | -
+Demoralizing Roar | 99 | 1735
+Growl | 6795 | -
+Maul | 6807 | 6808
+Nature's Grasp | 16689 | 16810
+Teleport: Moonglade | 18960 | -
+Enrage | 5229 | -
+Regrowth | 8936 | 8938
+Revive | 437138 | 1237948
+Bash | 5211 | 6798
+Cure Poison | 8946 | -
+Aquatic Form | 1066 | -
+Swipe | 779 | 780
+Faerie Fire | 770 | 778
+Hibernate | 2637 | 18657
+Cat Form | 768 | -
+Claw | 1082 | 3029
+Feral Charge | 1238122 | -
+Omen of Clarity | 16864 | -
+Prowl | 5215 | 6783
+Rebirth | 20484 | 20739
+Rip | 1079 | 9492
+Shred | 5221 | 6800
+Starfire | 2912 | 8949
+Soothe Animal | 2908 | 8955
+Ferocious Bite | 1328618 | 22568
+Rake | 1822 | 1823
+Remove Curse | 2782 | -
+Insect Swarm | 5570 | 24974
+Lacerate | 1328617 | 1328616
+Swiftmend | 18562 | -
+Dash | 1850 | 9821
+Abolish Poison | 2893 | -
+Challenging Roar | 5209 | -
+Cower | 8998 | 9000
+Travel Form | 783 | -
+Nature's Swiftness | 17116 | -
+Tranquility | 740 | 8918
+Track Humanoids | 5225 | -
+Poised | 1328829 | -
+Ravage | 6785 | 6787
+Frenzied Regeneration | 22842 | -
+Pounce | 9005 | 9823
+Dire Bear Form | 9634 | -
+Feline Grace | 20719 | -
+Innervate | 29166 | -
+Shifting Power | 1322605 | -
+Hurricane | 16914 | 17401
+Moonkin Form | 24858 | -
+Primal Bite | 407995 | 1238069
+Wild Growth | 408120 | 1238214
+Barkskin | 22812 | -
+Gift of the Wild | 21849 | 21850
+Arcane Intellect | 1459 | 1460
+Fireball | 133 | 143
+Frost Armor | 168 | 7300
+Conjure Water | 5504 | 5505
+Frostbolt | 116 | 205
+Comprehend Scroll | 1296017 | -
+Conjure Food | 587 | 597
+Fire Blast | 2136 | 2137
+Study | 1302508 | -
+Arcane Missiles | 5143 | 5144
+Polymorph | 118 | 12824
+Frost Nova | 122 | 865
+Slow Fall | 130 | -
+Dampen Magic | 604 | 8450
+Arcane Explosion | 1449 | 8437
+Flamestrike | 2120 | 2121
+Remove Lesser Curse | 475 | -
+Amplify Magic | 1008 | 8455
+Blink | 1953 | -
+Blizzard | 10 | 6141
+Evocation | 12051 | -
+Ice Lance | 1312002 | 400640
+Teleport: Ironforge | 3562 | -
+Teleport: Orgrimmar | 3567 | -
+Teleport: Stormwind | 3561 | -
+Teleport: Undercity | 3563 | -
+Arcane Blast | 400574 | 1239696
+Fire Ward | 543 | 8457
+Mana Shield | 1463 | 8494
+Pyroblast | 11366 | 12505
+Frost Ward | 6143 | 8461
+Scorch | 2948 | 8444
+Counterspell | 2139 | -
+Arcane Wrath | 1326079 | 1326080
+Ice Block | 11958 | -
+Cone of Cold | 120 | 8492
+Conjure Mana Agate | 759 | -
+Cold Snap | 12472 | -
+Ice Armor | 7302 | 7320
+Teleport: Darnassus | 3565 | -
+Teleport: Thunder Bluff | 3566 | -
+Blast Wave | 11113 | 13018
+Presence of Mind | 12043 | -
+Conjure Mana Jade | 3552 | -
+Ice Barrier | 11426 | 13031
+Portal: Ironforge | 11416 | -
+Portal: Orgrimmar | 11417 | -
+Portal: Stormwind | 10059 | -
+Portal: Undercity | 11418 | -
+Arcane Power | 12042 | -
+Combustion | 11129 | -
+Frostfire Bolt | 401502 | 1237312
+Mage Armor | 6117 | 22782
+Portal: Darnassus | 11419 | -
+Portal: Thunder Bluff | 11420 | -
+Teleport: Dalaran | 1297659 | -
+Arcane Brilliance | 23028 | -
+Conjure Mana Citrine | 10053 | -
+Conjure Mana Ruby | 10054 | -
+Devotion Aura | 465 | 10290
+Holy Light | 635 | 639
+Seal of Righteousness | 20154 | 20287
+Blessing of Might | 19740 | 19834
+Judgement | 20271 | -
+Divine Protection | 498 | 5573
+Holy Strike | 679 | 678
+Seal of the Crusader | 21082 | 20162
+Hammer of Justice | 853 | 5588
+Purify | 1152 | -
+Blessing of Protection | 1022 | 5599
+Lay on Hands | 633 | 2800
+Righteous Fury | 25780 | -
+Seal of Fury | 1311649 | 1311656
+Redemption | 7328 | 10322
+Blessing of Wisdom | 19742 | 19850
+Retribution Aura | 7294 | 10298
+Blessing of Freedom | 1044 | -
+Blessing of Kings | 20217 | -
+Consecration | 26573 | 20116
+Exorcism | 879 | 5614
+Flash of Light | 19750 | 19939
+Seal of Command | 20375 | 20915
+Divine Favor | 20216 | -
+Templar's Bulwark | 1311015 | -
+Vindication | 67 | -
+Concentration Aura | 19746 | -
+Seal of Justice | 20164 | -
+Turn Undead | 2878 | 5627
+Oath of Light | 1328548 | -
+Swift Judgement | 1310994 | -
+Shadow Resistance Aura | 19876 | 19895
+Repentance | 20066 | -
+Divine Intervention | 19752 | -
+Holy Shield | 20925 | 20927
+Holy Shock | 1311606 | 20473
+Seal of Light | 20165 | 20347
+Frost Resistance Aura | 19888 | 19897
+Divine Shield | 642 | 1020
+Fire Resistance Aura | 19891 | 19899
+Seal of Wisdom | 20166 | 20356
+Summon Warhorse | 13819 | 1279399
+Light's Vigil | 1310911 | 1311590
+Cleanse | 4987 | -
+Hammer of Wrath | 24275 | 24274
+Blessing of Sacrifice | 6940 | 20729
+Holy Wrath | 2812 | 10318
+Greater Blessing of Might | 25782 | 25916
+Greater Blessing of Wisdom | 25894 | 25918
+Greater Blessing of Kings | 25898 | -
+Summon Charger | 23214 | -
+Summon Forsaken Charger | 1296534 | -
+Lesser Heal | 2050 | 2052
+Power Word: Fortitude | 1243 | 1244
+Smite | 585 | 591
+Shadow Word: Pain | 589 | 594
+Renew | 139 | 6074
+Fade | 586 | 9578
+Confounding Flash | 1277455 | -
+Desperate Prayer | 13908 | 19236
+Divine Grace | 1277370 | 1277371
+Hex of Weakness | 9035 | 19281
+Mind Blast | 8092 | 8102
+Resurrection | 2006 | 2010
+Starshards | 10797 | 19296
+Touch of Weakness | 2652 | 19261
+Inner Fire | 588 | 7128
+Power Word: Shield | 17 | 592
+Psychic Scream | 8122 | 8124
+Cure Disease | 528 | -
+Heal | 2054 | 2055
+Dispel Magic | 527 | 988
+Devouring Plague | 2944 | 19276
+Elune's Grace | 2651 | -
+Fear Ward | 6346 | -
+Feedback | 13896 | 19271
+Shackle Undead | 9484 | 9485
+Shadowguard | 18137 | 19308
+Flash Heal | 2061 | 9472
+Holy Fire | 14914 | 15262
+Holy Nova | 15237 | 15430
+Inner Focus | 14751 | -
+Mind Flay | 15407 | 17311
+Mind Soothe | 453 | 8192
+Chastise | 1277331 | 1277332
+Contingency Plan | 1277462 | 1277634
+Dark Sacrifice | 1277324 | 1277325
+Vampiric Embrace | 15286 | -
+Mana Burn | 8129 | 8131
+Mind Vision | 2096 | 10909
+Prayer of Fortitude | 21562 | 21564
+Divine Spirit | 14752 | 14818
+Prayer of Healing | 596 | 996
+Abolish Disease | 552 | -
+Shadow Word: Death | 1309595 | 1309633
+Levitate | 1706 | -
+Greater Heal | 2060 | 10963
+Lightwell | 724 | 27870
+Power Infusion | 10060 | -
+Prayer of Mending | 401859 | 1240826
+Penance | 402174 | 1240720
+Silence | 15487 | -
+Shadowform | 15473 | -
+Prayer of Shadow Protection | 27683 | -
+Shadow Protection | 976 | 10957
+Prayer of Spirit | 27681 | -
+Mind Control | 605 | 10911
+Stealth | 1784 | 1785
+Eviscerate | 2098 | 6760
+Pick Lock | 1804 | -
+Sinister Strike | 1752 | 1757
+Backstab | 53 | 2589
+Pick Pocket | 921 | -
+Gouge | 1776 | 1777
+Evasion | 5277 | -
+Sap | 6770 | 2070
+Slice and Dice | 5171 | 6774
+Sprint | 2983 | 8696
+Kick | 1766 | 1767
+Garrote | 703 | 8631
+Expose Armor | 8647 | 8649
+Feint | 1966 | 6768
+Ambush | 8676 | 8724
+Poised | 1328825 | -
+Rupture | 1943 | 8639
+Instant Poison | 8681 | 8687
+Crippling Poison | 3420 | 3421
+Poisons | 2842 | -
+Premeditation | 14183 | -
+Riposte | 14251 | -
+Distract | 1725 | -
+Vanish | 1856 | 1857
+Shank | 1329283 | 1329549
+Detect Traps | 2836 | -
+Mind-numbing Poison | 5763 | 8694
+Cold Blood | 14177 | -
+Ghostly Strike | 14278 | -
+Cheap Shot | 1833 | -
+Deadly Poison | 2835 | 2837
+Blade Flurry | 13877 | -
+Disarm Trap | 1842 | -
+Hemorrhage | 16511 | -
+Kidney Shot | 408 | 8643
+Preparation | 14185 | -
+Wound Poison | 13220 | 13228
+Blind | 2094 | -
+Blinding Powder | 6510 | -
+Death Mark | 1316709 | 1325756
+Mutilate | 399956 | 1241582
+Adrenaline Rush | 13750 | -
+Safe Fall | 1860 | -
+Healing Wave | 331 | 332
+Lightning Bolt | 403 | 529
+Rockbiter Weapon | 8017 | 8018
+Earth Shock | 8042 | 8044
+Stoneskin Totem | 8071 | 8154
+Earthbind Totem | 2484 | -
+Stoneclaw Totem | 5730 | 6390
+Lightning Shield | 324 | 325
+Flame Shock | 8050 | 8052
+Searing Totem | 3599 | 6363
+Strength of Earth Totem | 8075 | 8160
+Flametongue Weapon | 8024 | 8027
+Ancestral Spirit | 2008 | 20609
+Fire Nova | 408341 | 408342
+Purge | 370 | 8012
+Cure Poison | 526 | -
+Tremor Totem | 8143 | -
+Call of the Elements | 66842 | -
+Frost Shock | 8056 | 8058
+Ghost Wolf | 2645 | -
+Healing Stream Totem | 5394 | 6375
+Lesser Healing Wave | 8004 | 8008
+Totemic Recall | 36936 | -
+Frostbrand Weapon | 8033 | 8038
+Water Shield | 408510 | -
+Cure Disease | 2870 | -
+Poison Cleansing Totem | 8166 | -
+Totemic Call | 437009 | -
+Water Breathing | 131 | -
+Frost Resistance Totem | 8181 | 10478
+Stormstrike | 17364 | -
+Mana Tide Totem | 16190 | 17354
+Magma Totem | 8190 | 10585
+Mana Spring Totem | 5675 | 10495
+Far Sight | 6196 | -
+Fire Resistance Totem | 8184 | 10537
+Flametongue Totem | 8227 | 8249
+Water Walking | 546 | -
+Astral Recall | 556 | -
+Call of the Ancestors | 66843 | -
+Grounding Totem | 8177 | -
+Reincarnation | 20608 | -
+Windfury Weapon | 8232 | 8235
+Nature Resistance Totem | 10595 | 10600
+Nature's Swiftness | 16188 | -
+Chain Lightning | 421 | 930
+Windfury Totem | 8512 | 10613
+Sentry Totem | 6495 | -
+Windwall Totem | 15107 | 15111
+Disease Cleansing Totem | 8170 | -
+Call of the Spirits | 66844 | -
+Rage of the Farseer | 425336 | -
+Chain Heal | 1064 | 10622
+Lightning Mastery | 16166 | -
+Riptide | 408521 | 1239242
+Grace of Air Totem | 8835 | 10627
+Demon Skin | 687 | 696
+Immolate | 348 | 707
+Shadow Bolt | 686 | 695
+Summon Imp | 688 | -
+Corruption | 172 | 6222
+Curse of Weakness | 702 | 1108
+Life Tap | 1454 | 1455
+Bane of Agony | 980 | 1014
+Fear | 5782 | 6213
+Create Healthstone | 6201 | 6202
+Drain Soul | 1120 | 8288
+Summon Voidwalker | 697 | -
+Health Funnel | 755 | 3698
+Curse of Recklessness | 704 | 7658
+Drain Life | 689 | 699
+Unending Breath | 5697 | -
+Create Soulstone | 693 | 20752
+Searing Pain | 5676 | 17919
+Amplify Curse | 18288 | -
+Curse of the Elements | 440892 | 1311676
+Demon Armor | 706 | 1086
+Rain of Fire | 5740 | 6219
+Summon Succubus | 712 | -
+Demonic Sacrifice | 18788 | -
+Ritual of Summoning | 698 | -
+Shadowburn | 17877 | 18867
+Summon Incubus | 713 | -
+Curse of Tongues | 1714 | 11719
+Detect Invisibility | 132 | 2970
+Conflagrate | 1293817 | 1293818
+Curse of Exhaustion | 18223 | -
+Fel Domination | 18708 | -
+Banish | 710 | 18647
+Create Firestone | 6366 | 17951
+Bane of Havoc | 1225228 | -
+Soul Link | 19028 | -
+Siphon Life | 18265 | 18879
+Summon Felhunter | 691 | -
+Hellfire | 1949 | 11683
+Subjugate Demon | 1098 | 11725
+Shadow Ward | 6229 | 11739
+Summon Dreadsteed | 23161 | -
+Ritual of Doom | 18540 | -
+Incinerate | 412758 | 1293812
+Create Spellstone | 2362 | 17727
+Summon Felsteed | 5784 | -
+Wrack | 1316697 | -
+Howl of Terror | 5484 | 17928
+Death Coil | 6789 | 17925
+Drain Mana | 5138 | 6226
+Sense Demons | 5500 | -
+Inferno | 1122 | -
+Bane of Doom | 603 | -
+Portal of Summoning | 437169 | -
+Soul Fire | 6353 | 17924
+Eye of Kilrogg | 126 | -
+Battle Shout | 6673 | 5242
+Battle Stance | 2457 | -
+Heroic Strike | 78 | 284
+Charge | 100 | 6178
+Rend | 772 | 6546
+Thunder Clap | 6343 | 8198
+Hamstring | 1715 | 7372
+Bloodrage | 2687 | -
+Defensive Stance | 71 | -
+Sunder Armor | 7386 | 7405
+Taunt | 355 | -
+Overpower | 7384 | 7887
+Shield Bash | 72 | 1671
+Demoralizing Shout | 1160 | 6190
+Revenge | 6572 | 6574
+Tactical Mastery | 1310185 | -
+Shield Block | 2565 | -
+Mocking Blow | 694 | 7400
+Disarm | 676 | -
+Cleave | 845 | 7369
+Last Stand | 12975 | -
+Piercing Howl | 12323 | -
+Retaliation | 20230 | -
+Victory Rush | 402927 | -
+Slam | 1240193 | 1464
+Intimidating Shout | 5246 | -
+Execute | 5308 | 20658
+Reckless Swings | 1329555 | -
+Spearing Strike | 1310222 | -
+Challenging Shout | 1161 | -
+Berserker Rage | 18499 | -
+Berserker Stance | 2458 | -
+Concussion Blow | 12809 | -
+Death Wish | 12328 | -
+Intercept | 20252 | 20616
+Sweeping Strikes | 12292 | -
+Shield Wall | 871 | -
+Recklessness | 1719 | -
+Bloodthirst | 23881 | 23892
+Mortal Strike | 12294 | 21551
+Shield Slam | 23922 | 23923
+Pummel | 6552 | 6554
+Whirlwind | 1680 | -
+Auto Shot | 75 | -
+Raptor Strike | 2973 | 14260
+Track Beasts | 1494 | -
+Serpent Sting | 1978 | 13549
+Aspect of the Monkey | 13163 | -
+Arcane Shot | 3044 | 14281
+Hunter's Mark | 1130 | 14323
+Concussive Shot | 5116 | -
+Aspect of the Hawk | 13165 | 14318
+Beast Training | 5149 | -
+Call Pet | 883 | -
+Dismiss Pet | 2641 | -
+Feed Pet | 6991 | -
+Revive Pet | 982 | -
+Tame Beast | 1515 | -
+Track Humanoids | 19883 | -
+Mend Pet | 136 | 3111
+Distracting Shot | 20736 | 14274
+Wing Clip | 2974 | 14267
+Eagle Eye | 6197 | -
+Eyes of the Beast | 1002 | -
+Scare Beast | 1513 | 14326
+Immolation Trap | 13795 | 14302
+Mongoose Bite | 1495 | 14269
+Multi-Shot | 2643 | -
+Track Undead | 19884 | -
+Aimed Shot | 19434 | 20900
+Aspect of the Cheetah | 5118 | -
+Freezing Trap | 1499 | 14310
+Deterrence | 19263 | -
+Disengage | 781 | 14272
+Scorpid Sting | 3043 | -
+Track Hidden | 19885 | -
+Beast Lore | 1462 | -
+Summon Hawk | 1293241 | 1293525
+Counterattack | 19306 | 1242634
+Trueshot Aura | 1299346 | 1299348
+Rapid Fire | 3045 | -
+Track Elementals | 19880 | -
+Feign Death | 5384 | -
+Aspect of the Beast | 13161 | 1299445
+Intimidation | 19577 | -
+Scatter Shot | 19503 | -
+Strider Kick | 1317257 | -
+Enchanted Flare | 1221404 | -
+Flare | 1543 | -
+Track Demons | 19878 | -
+Bestial Wrath | 19574 | -
+Track Giants | 19882 | -
+Volley | 1510 | 14294
+Sniper Shot | 1310687 | 1310785
+Aspect of the Pack | 13159 | -
+Black Arrow | 3674 | 14296
+Track Dragonkin | 19879 | -
+Tranquilizing Shot | 19801 | -
+Explosive Trap | 13813 | 14316
+Frost Trap | 13809 | -
+Viper Sting | 3034 | 14279
+Aspect of the Wild | 20043 | 20190
