@@ -2,6 +2,12 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.16.1 (2026-12-08)
+- The riding time guess now counts buying as well as selling. Gold you spend at vendors, repairs or the auction house slows the guess down. Money spent at trainers isn't counted, since that's what you're saving for.
+- Hover the riding line to see the last two weeks: gold earned, gold spent and time played.
+- If you've spent more than you earned lately, the line says so instead of guessing.
+- Needs only /reload.
+
 ## v0.16.0 (2026-12-08)
 - The riding line now guesses how long it will take to save up, in hours of play and as a date, e.g. "That's about 6h of play, around Dec 15."
 - The guess comes from the gold you earn (spending isn't counted) and how long you play, over the last two weeks. It appears after about half an hour of play with the new version.

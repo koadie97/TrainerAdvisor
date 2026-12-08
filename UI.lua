@@ -487,7 +487,12 @@ ridingLine:SetScript("OnEnter", function(self)
     end
     if r.short > 0 then
         if ns.IncomeRates() then
-            GameTooltip:AddLine(L["The time is a guess from the gold you've earned (not spent) over the last two weeks, per hour played and per day."], 0.8, 0.8, 0.8, true)
+            local earned, spent, played = ns.IncomeTotals()
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(L["Last two weeks (trainer costs not counted):"], 1, 0.82, 0)
+            GameTooltip:AddDoubleLine(L["Earned (loot, selling, quests)"], ns.FormatMoney(earned), 1, 1, 1, 0.35, 0.85, 0.35)
+            GameTooltip:AddDoubleLine(L["Spent (buying, repairs)"], ns.FormatMoney(spent), 1, 1, 1, 1, 0.33, 0.33)
+            GameTooltip:AddDoubleLine(L["Time played"], (L["%dh %dm"]):format(math.floor(played / 3600), math.floor(played % 3600 / 60)), 1, 1, 1, 1, 1, 1)
         else
             GameTooltip:AddLine(L["Play for about half an hour and I'll guess how long it will take to save up."], 0.8, 0.8, 0.8, true)
         end

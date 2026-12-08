@@ -1007,17 +1007,22 @@ function ns.RidingText(r)
     end
     if r.short > 0 then
         local text = head .. " " .. (L["You have %s, save %s more."]):format(ns.FormatMoney(r.money), ns.FormatMoney(r.short))
-        local eta = ns.EstimateText(r.short)
-        if eta then text = text .. " " .. (L["That's %s."]):format(eta) end
+        local eta, losing = ns.EstimateText(r.short)
+        if eta then
+            text = text .. " " .. (L["That's %s."]):format(eta)
+        elseif losing then
+            text = text .. " " .. L["Lately you've spent more than you earned, so I can't guess when."]
+        end
         return text, false
     end
     return head .. " " .. L["You have enough."], true
 end
 
 -- Gold income --------------------------------------------------------------
--- Counts the gold you earn (only money coming in, not spending) and how
--- long you play, per day, for the last two weeks. Used to guess how long
--- it will take to afford riding.
+-- Counts the gold you earn (looting, selling, quests) and spend (vendors,
+-- repairs, auction house), and how long you play, per day, for the last
+-- two weeks. Money spent at trainers isn't counted, since that's what
+-- you're saving for. Used to guess how long it will take to afford riding.
 
 local INCOME_DAYS = 14
 local lastMoney
@@ -1027,7 +1032,7 @@ local function Today() return date("%Y-%m-%d") end
 local function IncomeDay()
     local inc = TrainerAdvisorCharDB.income
     local key = Today()
-    inc.days[key] = inc.days[key] or { earned = 0, played = 0 }
+    inc.days[key] = inc.days[key] or { earned = 0, spent = 0, played = 0 }
     return inc.days[key]
 end
 
@@ -1057,22 +1062,35 @@ function ns.NoteMoney()
     if lastMoney and now > lastMoney then
         local d = IncomeDay()
         d.earned = d.earned + (now - lastMoney)
+    elseif lastMoney and now < lastMoney and not TA.trainerOpen then
+        local d = IncomeDay()
+        d.spent = (d.spent or 0) + (lastMoney - now)
     end
     lastMoney = now
 end
 
--- Earnings per hour played and per day, from the last two weeks.
--- Returns nil until there's at least half an hour of play to go on.
-function ns.IncomeRates()
+-- Totals for the last two weeks: earned, spent, seconds played.
+function ns.IncomeTotals()
     local inc = TrainerAdvisorCharDB and TrainerAdvisorCharDB.income
-    if not (inc and inc.days) then return nil end
-    local earned, played, first = 0, 0, nil
+    if not (inc and inc.days) then return 0, 0, 0, nil end
+    local earned, spent, played, first = 0, 0, 0, nil
     for key, d in pairs(inc.days) do
         earned = earned + (d.earned or 0)
+        spent = spent + (d.spent or 0)
         played = played + (d.played or 0)
         if not first or key < first then first = key end
     end
-    if played < 1800 or earned <= 0 then return nil end
+    return earned, spent, played, first
+end
+
+-- Gold saved (earned minus spent) per hour played and per day, from the
+-- last two weeks. Returns nil until there's half an hour of play to go
+-- on, or "losing" if you've spent more than you earned.
+function ns.IncomeRates()
+    local earned, spent, played, first = ns.IncomeTotals()
+    if played < 1800 or not first then return nil end
+    earned = earned - spent
+    if earned <= 0 then return "losing" end
     local y, m, dd = first:match("(%d+)-(%d+)-(%d+)")
     local start = time({ year = tonumber(y), month = tonumber(m), day = tonumber(dd), hour = 0 })
     local days = math.max(1, math.floor((time() - start) / 86400) + 1)
@@ -1084,6 +1102,7 @@ function ns.EstimateText(short)
     if not short or short <= 0 then return nil end
     local perHour, perDay = ns.IncomeRates()
     if not perHour then return nil end
+    if perHour == "losing" then return nil, true end
     local hours = short / perHour
     local h
     if hours < 1 then
