@@ -45,3 +45,9 @@ body:
     attributes:
       label: Anything else? (optional)
       description: Spells that showed the wrong tag in your language, text that didn't fit, etc.
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit (optional)
+      description: Your in-game name (or any name) to show in the addon's Credits tab. Leave blank if you'd rather not be listed.
+      placeholder: "Name-Realm"

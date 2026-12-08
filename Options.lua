@@ -8,21 +8,69 @@ local L = ns.L
 -- Written into the code too, because the game only re-reads the .toc
 -- (where the version also lives) on a full restart, not on /reload.
 -- This way /ta version always shows the code that is actually running.
-ns.CODE_VERSION = "0.16.1"
+ns.CODE_VERSION = "0.17.0"
 function ns.Version()
     return ns.CODE_VERSION
 end
 
-local page = CreateFrame("Frame", "TrainerAdvisorOptions")
-page:Hide()
-ns.optionsPage = page
+-- The page has two tabs, Settings and Credits, each its own child frame.
+local outer = CreateFrame("Frame", "TrainerAdvisorOptions")
+outer:Hide()
+ns.optionsPage = outer
 
-local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+local title = outer:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
 title:SetPoint("TOPLEFT", 16, -16)
 title:SetText("Trainer Advisor")
 
-local version = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+local version = outer:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 version:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
+
+local page = CreateFrame("Frame", nil, outer)
+page:SetAllPoints()
+
+local creditsPage = CreateFrame("Frame", nil, outer)
+creditsPage:SetAllPoints()
+creditsPage:Hide()
+
+-- Tab buttons (our own flat buttons, top right of the page).
+local tabs = {}
+local function SelectTab(which)
+    page:SetShown(which == "settings")
+    creditsPage:SetShown(which == "credits")
+    for _, t in ipairs(tabs) do
+        local on = t.key == which
+        t.text:SetTextColor(on and 1 or 0.6, on and 0.82 or 0.6, on and 0 or 0.6)
+        t.line:SetShown(on)
+    end
+end
+local function Tab(key, label, anchor)
+    local b = CreateFrame("Button", nil, outer)
+    b:SetSize(90, 24)
+    if anchor then
+        b:SetPoint("RIGHT", anchor, "LEFT", -6, 0)
+    else
+        b:SetPoint("TOPRIGHT", -16, -18)
+    end
+    b.key = key
+    b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    b.text:SetPoint("CENTER")
+    b.text:SetText(label)
+    b.line = b:CreateTexture(nil, "ARTWORK")
+    b.line:SetColorTexture(1, 0.82, 0, 0.9)
+    b.line:SetPoint("BOTTOMLEFT", 6, 0)
+    b.line:SetPoint("BOTTOMRIGHT", -6, 0)
+    b.line:SetHeight(2)
+    b.hl = b:CreateTexture(nil, "HIGHLIGHT")
+    b.hl:SetAllPoints()
+    b.hl:SetColorTexture(1, 1, 1, 0.06)
+    b:SetScript("OnClick", function() SelectTab(key) end)
+    tabs[#tabs + 1] = b
+    return b
+end
+local creditsTab = Tab("credits", L["Credits"])
+Tab("settings", L["Settings"], creditsTab)
+SelectTab("settings")
+outer:SetScript("OnHide", function() SelectTab("settings") end)
 
 local intro = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
@@ -207,8 +255,51 @@ function ns.RefreshOptions()
     end
 end
 
+-- Credits tab -----------------------------------------------------------
+-- Everyone who helps gets listed here, and on GitHub and CurseForge.
+-- Add a name to the matching list (names are shown as written).
+ns.CREDITS = {
+    { heading = L["Made by"], names = { "koadie97" } },
+    { heading = L["Testing"], names = { "Bringde Pally" },
+      empty = L["Your name could be here: tell us how the addon works for your class."] },
+    { heading = L["Translations"], names = {},
+      empty = L["None yet. Send a translation and your name goes here."] },
+}
+
+do
+    local cy = -70
+    local head = creditsPage:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    head:SetPoint("TOPLEFT", 16, cy)
+    head:SetWidth(560)
+    head:SetJustifyH("LEFT")
+    head:SetText(L["Thank you to everyone who has helped make Trainer Advisor better."])
+    cy = cy - 34
+    for _, section in ipairs(ns.CREDITS) do
+        local h = creditsPage:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+        h:SetPoint("TOPLEFT", 16, cy)
+        h:SetText(section.heading)
+        cy = cy - 24
+        local lines = #section.names > 0 and section.names or { section.empty }
+        for _, name in ipairs(lines) do
+            local fs = creditsPage:CreateFontString(nil, "ARTWORK",
+                #section.names > 0 and "GameFontHighlight" or "GameFontDisableSmall")
+            fs:SetPoint("TOPLEFT", 28, cy)
+            fs:SetWidth(540)
+            fs:SetJustifyH("LEFT")
+            fs:SetText(name)
+            cy = cy - 20
+        end
+        cy = cy - 10
+    end
+    local how = creditsPage:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    how:SetPoint("TOPLEFT", 16, cy - 6)
+    how:SetWidth(560)
+    how:SetJustifyH("LEFT")
+    how:SetText(L["Want to be listed? Report a wrong Train or Skip tag, suggest a feature or send a translation at github.com/koadie97/TrainerAdvisor, or leave a comment on CurseForge."])
+end
+
 -- Called by the Settings window each time the page is shown.
-page.OnRefresh = ns.RefreshOptions
+outer.OnRefresh = ns.RefreshOptions
 page:SetScript("OnShow", ns.RefreshOptions)
 
 local category
@@ -220,7 +311,7 @@ loader:SetScript("OnEvent", function(self)
     BuildSpecChoices()
     PlaceButtons()
     if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-        category = Settings.RegisterCanvasLayoutCategory(page, "Trainer Advisor")
+        category = Settings.RegisterCanvasLayoutCategory(outer, "Trainer Advisor")
         Settings.RegisterAddOnCategory(category)
     end
 end)

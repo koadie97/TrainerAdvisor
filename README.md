@@ -69,6 +69,16 @@ Only Hunter and Paladin have been tested in game so far, so reports from other c
 
 No GitHub account? Leave a comment on the CurseForge page instead.
 
+## Thanks
+
+Thank you to everyone who has helped make Trainer Advisor better.
+
+- **Made by:** koadie97
+- **Testing:** Bringde Pally
+- **Translations:** none yet
+
+Help out with a report, an idea or a translation and you'll be listed here and on the addon's **Credits** tab in game (Options > AddOns > Trainer Advisor). Each form has a spot for the name you'd like shown.
+
 ## Languages
 
 The addon's text is English for now, and ready for translations. Every text it shows is listed in [Locales/enUS.lua](Locales/enUS.lua); the [translate form](https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml) explains how to send one in.

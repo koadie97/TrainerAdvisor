@@ -19,3 +19,9 @@ body:
     id: class
     attributes:
       label: Your class (optional)
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit (optional)
+      description: Your in-game name (or any name) to show in the addon's Credits tab. Leave blank if you'd rather not be listed.
+      placeholder: "Name-Realm"

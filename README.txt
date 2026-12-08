@@ -1,4 +1,4 @@
-TRAINER ADVISOR  v0.16.1  (WoW Forever)
+TRAINER ADVISOR  v0.17.0  (WoW Forever)
 ========================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,
@@ -100,6 +100,14 @@ from other classes help a lot. Short forms on GitHub:
   Help translate:        https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml
 Or leave a comment on CurseForge. For a wrong tag, give your class,
 spec, level, the spell and rank, and which tag you expected.
+
+THANKS
+------
+Thank you to everyone who has helped make Trainer Advisor better.
+  Made by:       koadie97
+  Testing:       Bringde Pally
+  Translations:  none yet
+See the Credits tab in Options > AddOns > Trainer Advisor.
 
 LANGUAGES
 ---------

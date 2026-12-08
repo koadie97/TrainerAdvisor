@@ -2,6 +2,11 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.17.0 (2026-12-08)
+- The settings page (Options > AddOns > Trainer Advisor) now has two tabs at the top right: **Settings** and **Credits**.
+- The Credits tab thanks everyone who helps: testers, translators and anyone who reports a wrong tag or suggests a feature. The report, idea and translate forms on GitHub now ask for the name you'd like shown (optional).
+- Needs only /reload.
+
 ## v0.16.1 (2026-12-08)
 - The riding time guess now counts buying as well as selling. Gold you spend at vendors, repairs or the auction house slows the guess down. Money spent at trainers isn't counted, since that's what you're saving for.
 - Hover the riding line to see the last two weeks: gold earned, gold spent and time played.
