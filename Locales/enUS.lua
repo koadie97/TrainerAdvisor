@@ -53,6 +53,7 @@ ns.AddLocale("enUS", {
     ["The panel shows what riding costs and how much more to save."] = true,
     ["No more level-up summaries. Type /ta next on to bring them back."] = true,
     ["You'll get a summary of waiting spells each time you level up."] = true,
+    ["No saved trainer list yet."] = true,
     ["Version %s"] = true,
     ["Panel locked. Type /ta unlock to move or resize it again."] = true,
     ["Panel unlocked. Drag the title to move it, and the bottom-right corner to resize it."] = true,

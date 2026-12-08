@@ -338,7 +338,7 @@ ns.IsClassTrainer = IsClassTrainer
 local function EnsureAvailableShown()
     if GetTrainerServiceTypeFilter and SetTrainerServiceTypeFilter then
         local ok, shown = pcall(GetTrainerServiceTypeFilter, "available")
-        if ok and not shown then
+        if ok and shown ~= true and shown ~= 1 then
             SetTrainerServiceTypeFilter("available", 1)
         end
     end
@@ -601,56 +601,56 @@ end
 -- Train or Skip is worked out again when asked, so spec changes and flipped
 -- tags are always respected.
 
-local function ReadServices(list)
-    for i = 1, GetNumTrainerServices() do
-        -- Forever order: name, type, icon, required level, rank text, category
-        local name, serviceType, icon, reqLevel, subText = GetTrainerServiceInfo(i)
-        if type(name) == "string" and (serviceType == "available" or serviceType == "unavailable"
-                or serviceType == "used")
-            and (not canaccessvalue or canaccessvalue(name)) then
-            local key = name .. "#" .. ns.ParseRank(subText)
-            if not list[key] then
-                list[key] = {
-                    name = name,
-                    rank = ns.ParseRank(subText),
-                    hasRank = type(subText) == "string" and subText:find("%d") ~= nil and not subText:find(":"),
-                    level = tonumber(reqLevel) or 0,
-                    cost = (GetTrainerServiceCost and GetTrainerServiceCost(i)) or 0,
-                    icon = icon,
-                    known = (serviceType == "used") or nil,
-                }
-            end
-        end
-    end
+local function FilterShown(kind)
+    local okF, shown = pcall(GetTrainerServiceTypeFilter, kind)
+    if not okF then return true end  -- can't tell: leave it alone
+    return shown == true or shown == 1
 end
 
--- Spells you're too low for only show with the "unavailable" filter on, and
--- spells you know only with "used" on. If either is off, turn it on just
--- long enough to read the list, then put it back.
-function ns.SaveTrainerSnapshot()
-    if not TA.trainerOpen or TA.learning or not IsClassTrainer() then return end
-    if not (GetNumTrainerServices and GetTrainerServiceInfo) then return end
-    local found = {}
-    local ok = pcall(function()
-        local flipped = {}
-        if GetTrainerServiceTypeFilter and SetTrainerServiceTypeFilter then
-            for _, kind in ipairs({ "unavailable", "used" }) do
-                local okF, shown = pcall(GetTrainerServiceTypeFilter, kind)
-                if okF and not shown then
-                    TA.ignoreUpdatesUntil = GetTime() + 0.5
-                    SetTrainerServiceTypeFilter(kind, 1)
-                    flipped[#flipped + 1] = kind
-                end
-            end
-        end
-        local okR = pcall(ReadServices, found)
-        for _, kind in ipairs(flipped) do
-            TA.ignoreUpdatesUntil = GetTime() + 0.5
-            SetTrainerServiceTypeFilter(kind, 0)
-        end
-        if not okR then error("read failed") end
-    end)
-    if not ok then return end
+-- One trainer row. Each call is protected, so one odd row (for example a
+-- spell you already know) can't stop the whole list from being saved.
+local function ReadOne(i, list)
+    local okI, name, serviceType, icon, reqLevel, subText = pcall(GetTrainerServiceInfo, i)
+    if not okI or type(name) ~= "string" then return end
+    if canaccessvalue and not canaccessvalue(name) then return end
+    if serviceType ~= "available" and serviceType ~= "unavailable" and serviceType ~= "used" then return end
+    local rank = ns.ParseRank(subText)
+    local key = name .. "#" .. rank
+    local e = list[key]
+    if not e then
+        e = {
+            name = name, rank = rank,
+            hasRank = type(subText) == "string" and subText:find("%d") ~= nil and not subText:find(":"),
+            level = tonumber(reqLevel) or 0, cost = 0,
+        }
+        list[key] = e
+    end
+    if serviceType == "used" then e.known = true end
+    if GetTrainerServiceCost then
+        local okC, cost = pcall(GetTrainerServiceCost, i)
+        if okC and type(cost) == "number" and cost > 0 then e.cost = cost end
+    end
+    if not icon and GetTrainerServiceIcon then
+        local okT, tex = pcall(GetTrainerServiceIcon, i)
+        if okT then icon = tex end
+    end
+    if icon then e.icon = icon end
+end
+
+local function ReadServices(list)
+    local okN, n = pcall(GetNumTrainerServices)
+    if not okN or type(n) ~= "number" then return 0 end
+    for i = 1, n do ReadOne(i, list) end
+    return n
+end
+
+local function CountKnown(list)
+    local k = 0
+    for _, e in pairs(list) do if e.known then k = k + 1 end end
+    return k
+end
+
+local function StoreSnapshot(found)
     local spells = {}
     for _, s in pairs(found) do spells[#spells + 1] = s end
     table.sort(spells, function(a, b)
@@ -660,7 +660,64 @@ function ns.SaveTrainerSnapshot()
     end)
     TrainerAdvisorCharDB.snapshot = {
         time = time(), level = UnitLevel("player"), spells = spells,
+        version = ns.Version and ns.Version() or nil,
     }
+    ns.lastSnapshotError = nil
+    if ns.Refresh then ns.Refresh() end
+end
+
+-- Turns the trainer's filters for higher-level ("unavailable") and known
+-- ("used") spells on, reads, and puts them back. Returns what it turned on.
+local function WithAllShown(read)
+    local flipped = {}
+    if GetTrainerServiceTypeFilter and SetTrainerServiceTypeFilter then
+        for _, kind in ipairs({ "unavailable", "used" }) do
+            if not FilterShown(kind) then
+                TA.ignoreUpdatesUntil = GetTime() + 0.6
+                pcall(SetTrainerServiceTypeFilter, kind, 1)
+                flipped[#flipped + 1] = kind
+            end
+        end
+    end
+    return flipped
+end
+
+local function Restore(flipped)
+    for _, kind in ipairs(flipped) do
+        TA.ignoreUpdatesUntil = GetTime() + 0.6
+        pcall(SetTrainerServiceTypeFilter, kind, 0)
+    end
+end
+
+-- Spells you're too low for only show with the "unavailable" filter on, and
+-- spells you know only with "used" on. If either is off, turn it on just
+-- long enough to read the list, then put it back. If the game hasn't
+-- updated the list straight away, try once more a moment later.
+function ns.SaveTrainerSnapshot(retry)
+    if not TA.trainerOpen or TA.learning or not IsClassTrainer() then return end
+    if not (GetNumTrainerServices and GetTrainerServiceInfo) then return end
+    local found = {}
+    local flipped = WithAllShown()
+    local ok, err = pcall(ReadServices, found)
+    if not ok then ns.lastSnapshotError = tostring(err) end
+    local needRetry = #flipped > 0 and CountKnown(found) == 0 and not retry
+    if not needRetry then
+        Restore(flipped)
+        if next(found) then StoreSnapshot(found) end
+        return
+    end
+    -- Keep the filters on a moment so the game can refresh the list.
+    if next(found) then StoreSnapshot(found) end
+    C_Timer.After(0.4, function()
+        if TA.trainerOpen and not TA.learning then
+            local again = {}
+            for k, v in pairs(found) do again[k] = v end
+            local ok2, err2 = pcall(ReadServices, again)
+            if not ok2 then ns.lastSnapshotError = tostring(err2) end
+            if next(again) then StoreSnapshot(again) end
+        end
+        Restore(flipped)
+    end)
 end
 
 local snapshotPending = false
@@ -767,12 +824,22 @@ end
 local SpellTexture = (C_Spell and C_Spell.GetSpellTexture)
     or (GetSpellTexture and function(id) return (GetSpellTexture(id)) end)
 
+-- Saved icon, else the icon from the spell's game ID (works for spells you
+-- don't know yet), else the spellbook by name.
 local function IconFor(s)
     if s.icon then return s.icon end
-    if SpellTexture then
-        local ok, tex = pcall(SpellTexture, s.name)
+    if not SpellTexture then return nil end
+    local ids = ns.Data.spellIDs and ns.Data.spellIDs[ns.EnglishName(s.name)]
+    if not ids then
+        local base = s.name:match("^(.-)%s+[IVX]+$")
+        ids = base and ns.Data.spellIDs and ns.Data.spellIDs[ns.EnglishName(base)]
+    end
+    for _, id in ipairs(ids or {}) do
+        local ok, tex = pcall(SpellTexture, id)
         if ok and tex then return tex end
     end
+    local ok, tex = pcall(SpellTexture, s.name)
+    if ok and tex then return tex end
     return nil
 end
 
@@ -1057,6 +1124,30 @@ SlashCmdList.TRAINERADVISOR = function(msg)
         else
             if ns.OpenWindow then ns.OpenWindow() else ns.PrintNext() end
         end
+        return
+    elseif cmd == "debug" then
+        local snap = c.snapshot
+        if not (snap and snap.spells) then
+            Print(L["No saved trainer list yet."])
+        else
+            local known, noIcon = 0, 0
+            for _, e in ipairs(snap.spells) do
+                if e.known then known = known + 1 end
+                if not e.icon then noIcon = noIcon + 1 end
+            end
+            Print(("Saved list: %d spells, %d known, %d without icon, saved at level %d by v%s, %s."):format(
+                #snap.spells, known, noIcon, snap.level or 0, snap.version or "old",
+                snap.time and date("%b %d %H:%M", snap.time) or "?"))
+        end
+        if TA.trainerOpen and GetTrainerServiceTypeFilter then
+            local parts = {}
+            for _, kind in ipairs({ "available", "unavailable", "used" }) do
+                local ok, v = pcall(GetTrainerServiceTypeFilter, kind)
+                parts[#parts + 1] = kind .. "=" .. tostring(ok and v)
+            end
+            Print("Trainer filters: " .. table.concat(parts, ", "))
+        end
+        if ns.lastSnapshotError then Print("Last save error: " .. ns.lastSnapshotError) end
         return
     elseif cmd == "checkids" then
         ns.CheckSpellIDs()

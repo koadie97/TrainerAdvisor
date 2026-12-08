@@ -2,6 +2,13 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.15.1 (2026-12-08)
+- Fix: **Already known** showed nothing. The saved trainer list now reliably includes the spells you know (it reads the trainer again a moment later if the game is slow to update the list).
+- Fix: missing spell pictures (question marks) for spells you haven't learned yet, in the `/ta` window and under Needs a higher level. Icons now come from each spell's game ID.
+- One odd row on the trainer can no longer stop the whole list from being saved.
+- New tester command `/ta debug`: shows what the saved trainer list holds.
+- Visit your class trainer once after updating. Needs only /reload.
+
 ## v0.15.0 (2026-12-07)
 - New **Filter** button on the panel, like the filter on Blizzard's trainer window. Tick what to list: **Available now**, **Needs a higher level** and **Already known**. Your choice is saved for that character.
 - Works at the trainer and in the `/ta` window. Spells you already know show a grey Known tag.
