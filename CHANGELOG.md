@@ -2,6 +2,13 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.18.0 (2026-12-08)
+- **Style option** for the panel: Classic (the look so far), Modern, Ellesmere or Blizzard. Choose it under Settings > Look, or in the minimap button's right-click menu.
+- Look also has a background opacity slider, a border on/off switch, and "Use my class colour" for the Modern and Ellesmere accents.
+- **New settings window** with a menu down the left side: Panel, Look, Panel size, Spec, Riding, Reset, Credits and About. Open it with `/ta options`, the minimap menu, or the button in Options > AddOns > Trainer Advisor. Escape closes it.
+- Panel width and spells shown are now sliders. "Which list to use" is now called **Spec**.
+- Needs only /reload.
+
 ## v0.17.0 (2026-12-08)
 - The settings page (Options > AddOns > Trainer Advisor) now has two tabs at the top right: **Settings** and **Credits**.
 - The Credits tab thanks everyone who helps: testers, translators and anyone who reports a wrong tag or suggests a feature. The report, idea and translate forms on GitHub now ask for the name you'd like shown (optional).

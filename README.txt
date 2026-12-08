@@ -62,7 +62,7 @@ Commands:
   /ta minimap      show or hide the minimap button
   /ta lock         stop the panel moving or resizing (/ta unlock)
   /ta size         put the panel back to its normal size
-  /ta options      open the settings page (also under
+  /ta options      open the settings window (also from
                    Options > AddOns > Trainer Advisor)
   /ta version      show which version you have
 
@@ -107,7 +107,7 @@ Thank you to everyone who has helped make Trainer Advisor better.
   Made by:       koadie97
   Testing:       Bringde Pally
   Translations:  none yet
-See the Credits tab in Options > AddOns > Trainer Advisor.
+See the Credits page in the settings window (/ta options).
 
 LANGUAGES
 ---------

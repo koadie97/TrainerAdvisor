@@ -25,6 +25,136 @@ local COLOR_TRAIN = { 0.35, 0.85, 0.35 }
 local COLOR_SKIP  = { 0.95, 0.75, 0.25 }
 local COLOR_KNOWN = { 0.6, 0.6, 0.6 }
 
+-- Styles ----------------------------------------------------------------
+-- Four looks for the panel, chosen in the settings window (Look). Saved for
+-- the whole account. Everything here only changes our own frames.
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+local GOLD_LINE = { 0.79, 0.65, 0.35 }
+local STYLES = {
+    classic = {
+        name = "Classic", bg = { 0.06, 0.06, 0.07 }, alpha = 0.94, edge = { 0, 0, 0, 1 },
+        inset = 1, headerH = 28, header = { 1, 1, 1, 0.05 }, titleFont = "GameFontNormal",
+        rowLine = { 1, 1, 1, 0.06 }, tags = "tint", buttons = "template",
+        train = COLOR_TRAIN, skip = COLOR_SKIP,
+    },
+    modern = {
+        name = "Modern", bg = { 0.086, 0.086, 0.10 }, alpha = 0.92, edge = { 1, 1, 1, 0.10 },
+        inset = 1, headerH = 32, headerLine = { 1, 1, 1, 0.08 }, titleFont = "GameFontHighlight",
+        upper = true, accentBar = true, rowBg = { 1, 1, 1, 0.03 }, tags = "solid", buttons = "flat",
+        accent = { 0.31, 0.64, 1 }, train = { 0.12, 0.48, 0.24 }, skip = { 0.35, 0.15, 0.15 },
+        trainText = { 0.87, 1, 0.91 }, skipText = { 1, 0.82, 0.82 },
+    },
+    ellesmere = {
+        name = "Ellesmere", bg = { 0.04, 0.04, 0.04 }, alpha = 0.92, edge = { 0, 0, 0, 1 },
+        inset = 1, headerH = 24, header = { 0, 0, 0, 1 }, titleFont = "GameFontHighlight",
+        rowStripe = { 1, 1, 1, 0.025 }, tags = "stripe", buttons = "flat", accentSpec = true,
+        accent = { 0.66, 0.82, 0.44 }, train = { 0.25, 0.82, 0.44 }, skip = { 0.88, 0.31, 0.31 },
+    },
+    blizzard = {
+        name = "Blizzard", alpha = 1, inset = 7, headerH = 28, blizzard = true,
+        header = { 0.35, 0.08, 0.06, 0.9 }, headerLine = { GOLD_LINE[1], GOLD_LINE[2], GOLD_LINE[3], 1 },
+        titleFont = "GameFontNormal", center = true,
+        rowLine = { GOLD_LINE[1], GOLD_LINE[2], GOLD_LINE[3], 0.18 }, tags = "gold", buttons = "template",
+        train = { 0.17, 0.48, 0.12 }, skip = { 0.48, 0.12, 0.12 },
+        trainText = { 0.88, 1, 0.82 }, skipText = { 1, 0.85, 0.85 },
+    },
+}
+ns.STYLE_ORDER = { "classic", "modern", "ellesmere", "blizzard" }
+ns.STYLES = STYLES
+
+local function DB() return TrainerAdvisorDB or {} end
+function ns.GetStyle()
+    local k = DB().style
+    return STYLES[k] and k or "classic"
+end
+local function Style() return STYLES[ns.GetStyle()] end
+
+-- The accent colour for Modern and Ellesmere: your class colour, unless
+-- that's turned off in Look.
+local function Accent(st)
+    st = st or Style()
+    if DB().classAccent ~= false then
+        local _, token = UnitClass("player")
+        local c = token and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token]
+        if c then return { c.r, c.g, c.b } end
+    end
+    return st.accent or { 1, 0.82, 0 }
+end
+ns.StyleAccent = Accent
+
+-- Background opacity (Look slider), 0.3 to 1. nil = the style's own.
+function ns.GetBgAlpha()
+    local a = tonumber(DB().bgAlpha)
+    if a then return math.max(0.3, math.min(1, a)) end
+    return Style().alpha
+end
+function ns.ShowBorder() return DB().border ~= false end
+
+-- A 1-pixel border made of four textures (for frames without a backdrop).
+local function AddEdges(f, layer)
+    local e = {}
+    for i = 1, 4 do e[i] = f:CreateTexture(nil, layer or "BORDER") end
+    e[1]:SetPoint("TOPLEFT"); e[1]:SetPoint("TOPRIGHT"); e[1]:SetHeight(1)
+    e[2]:SetPoint("BOTTOMLEFT"); e[2]:SetPoint("BOTTOMRIGHT"); e[2]:SetHeight(1)
+    e[3]:SetPoint("TOPLEFT"); e[3]:SetPoint("BOTTOMLEFT"); e[3]:SetWidth(1)
+    e[4]:SetPoint("TOPRIGHT"); e[4]:SetPoint("BOTTOMRIGHT"); e[4]:SetWidth(1)
+    function e.SetColor(r, g, b, a) for i = 1, 4 do e[i]:SetColorTexture(r, g, b, a) end end
+    function e.SetShown(on) for i = 1, 4 do e[i]:SetShown(on) end end
+    return e
+end
+ns.AddEdges = AddEdges
+
+-- Our Learn / Clear buttons use Blizzard's red button template. The flat
+-- styles hide the template's own textures (on our buttons only) and show a
+-- flat background and border instead.
+local skinned = {}
+local StyleRow, StyleTag
+local function Skinnable(b, primary)
+    b.tplRegions = {}
+    for _, r in ipairs({ b:GetRegions() }) do
+        if r.GetObjectType and r:GetObjectType() == "Texture" then b.tplRegions[#b.tplRegions + 1] = r end
+    end
+    b.flatBg = b:CreateTexture(nil, "BACKGROUND")
+    b.flatBg:SetAllPoints()
+    b.flatEdge = AddEdges(b)
+    b.flatHl = b:CreateTexture(nil, "HIGHLIGHT")
+    b.flatHl:SetAllPoints()
+    b.flatLine = b:CreateTexture(nil, "ARTWORK")
+    b.flatLine:SetPoint("BOTTOMLEFT"); b.flatLine:SetPoint("BOTTOMRIGHT"); b.flatLine:SetHeight(2)
+    b.primary = primary
+    skinned[#skinned + 1] = b
+    return b
+end
+
+local function SkinButton(b, st, accent)
+    local flat = st.buttons == "flat"
+    for _, r in ipairs(b.tplRegions) do r:SetAlpha(flat and 0 or 1) end
+    b.flatBg:SetShown(flat); b.flatEdge.SetShown(flat); b.flatLine:SetShown(false)
+    b.flatHl:SetColorTexture(1, 1, 1, flat and 0.08 or 0)
+    if flat then
+        local modern = ns.GetStyle() == "modern"
+        if b.primary and modern then
+            b.flatBg:SetColorTexture(accent[1] * 0.75, accent[2] * 0.75, accent[3] * 0.75, 1)
+            b.flatEdge.SetColor(accent[1], accent[2], accent[3], 1)
+        elseif modern then
+            b.flatBg:SetColorTexture(1, 1, 1, 0.08)
+            b.flatEdge.SetColor(1, 1, 1, 0.14)
+        else
+            b.flatBg:SetColorTexture(0.07, 0.07, 0.07, 1)
+            b.flatEdge.SetColor(0.2, 0.2, 0.2, 1)
+            if b.primary then
+                b.flatLine:SetColorTexture(accent[1], accent[2], accent[3], 1)
+                b.flatLine:Show()
+            end
+        end
+        b:SetNormalFontObject(GameFontHighlight)
+    else
+        b:SetNormalFontObject(GameFontNormal)
+    end
+    b:SetHighlightFontObject(GameFontHighlight)
+    b:SetDisabledFontObject(GameFontDisable)
+end
+
 local panel = CreateFrame("Frame", "TrainerAdvisorPanel", UIParent,
     BackdropTemplateMixin and "BackdropTemplate" or nil)
 panel:SetWidth(DEFAULT_WIDTH)
@@ -69,6 +199,13 @@ local headerBg = header:CreateTexture(nil, "BACKGROUND")
 headerBg:SetAllPoints()
 headerBg:SetColorTexture(1, 1, 1, 0.05)
 
+local headerLine = header:CreateTexture(nil, "BORDER")
+headerLine:SetPoint("BOTTOMLEFT"); headerLine:SetPoint("BOTTOMRIGHT"); headerLine:SetHeight(1)
+
+local accentBar = header:CreateTexture(nil, "ARTWORK")
+accentBar:SetSize(3, 12)
+accentBar:SetPoint("LEFT", 9, 0)
+
 local title = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 title:SetPoint("LEFT", 10, 0)
 
@@ -77,10 +214,22 @@ close:SetSize(24, 24)
 close:SetPoint("RIGHT", -2, 0)
 close:SetScript("OnClick", function() panel:Hide() end)
 
+-- A plain "x" close button for the flat styles.
+local closeFlat = CreateFrame("Button", nil, header)
+closeFlat:SetSize(22, 22)
+closeFlat:SetPoint("RIGHT", -4, 0)
+closeFlat.text = closeFlat:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+closeFlat.text:SetPoint("CENTER")
+closeFlat.text:SetText("x")
+closeFlat.hl = closeFlat:CreateTexture(nil, "HIGHLIGHT")
+closeFlat.hl:SetAllPoints()
+closeFlat.hl:SetColorTexture(1, 1, 1, 0.1)
+closeFlat:SetScript("OnClick", function() panel:Hide() end)
+
 -- Lock button: when locked, the panel can't be moved or resized.
 local lockBtn = CreateFrame("Button", nil, header)
 lockBtn:SetSize(48, 18)
-lockBtn:SetPoint("RIGHT", close, "LEFT", -2, 0)
+lockBtn:SetPoint("RIGHT", header, "RIGHT", -28, 0)
 lockBtn.text = lockBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 lockBtn.text:SetPoint("RIGHT")
 lockBtn:SetScript("OnClick", function()
@@ -250,9 +399,10 @@ local thumb = CreateFrame("Button", nil, track)
 thumb:SetWidth(SCROLLBAR_W)
 thumb.tex = thumb:CreateTexture(nil, "ARTWORK")
 thumb.tex:SetAllPoints()
+thumb.col = { 1, 0.82, 0 }
 thumb.tex:SetColorTexture(1, 0.82, 0, 0.7)
-thumb:SetScript("OnEnter", function(self) self.tex:SetColorTexture(1, 0.9, 0.3, 1) end)
-thumb:SetScript("OnLeave", function(self) self.tex:SetColorTexture(1, 0.82, 0, 0.7) end)
+thumb:SetScript("OnEnter", function(self) local c = self.col; self.tex:SetColorTexture(c[1], c[2], c[3], 1) end)
+thumb:SetScript("OnLeave", function(self) local c = self.col; self.tex:SetColorTexture(c[1], c[2], c[3], 0.7) end)
 ns.scrollTrack, ns.scrollThumb = track, thumb
 
 local function MaxScroll()
@@ -374,6 +524,10 @@ local function GetRow(i)
     r.line:SetHeight(1)
     r.line:SetColorTexture(1, 1, 1, 0.06)
 
+    r.bg = r:CreateTexture(nil, "BACKGROUND", nil, -1)
+    r.bg:SetPoint("TOPLEFT", 0, -1)
+    r.bg:SetPoint("BOTTOMRIGHT", 0, 1)
+
     -- Tick box: pick this spell to buy with "Learn picked".
     r.pick = CreateFrame("Button", nil, r, BackdropTemplateMixin and "BackdropTemplate" or nil)
     r.pick:SetSize(16, 16)
@@ -417,6 +571,8 @@ local function GetRow(i)
             edgeSize = 1,
         })
     end
+    r.tag.stripe = r.tag:CreateTexture(nil, "ARTWORK")
+    r.tag.stripe:SetPoint("TOPLEFT"); r.tag.stripe:SetPoint("BOTTOMLEFT"); r.tag.stripe:SetWidth(3)
     r.tag.text = r.tag:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     r.tag.text:SetPoint("CENTER")
     r.tag:RegisterForClicks("LeftButtonUp")
@@ -511,11 +667,13 @@ awayNote:SetWordWrap(true)
 local learnBtn = CreateFrame("Button", "TrainerAdvisorLearnButton", panel, "UIPanelButtonTemplate")
 learnBtn:SetHeight(24)
 learnBtn:SetScript("OnClick", function() ns.ConfirmLearn("recommended") end)
+Skinnable(learnBtn, true)
 
 -- Shown once at least one spell is ticked.
 local pickBtn = CreateFrame("Button", "TrainerAdvisorLearnPickedButton", panel, "UIPanelButtonTemplate")
 pickBtn:SetHeight(24)
 pickBtn:SetScript("OnClick", function() ns.ConfirmLearn("picked") end)
+Skinnable(pickBtn, true)
 
 local clearBtn = CreateFrame("Button", "TrainerAdvisorClearPickedButton", panel, "UIPanelButtonTemplate")
 clearBtn:SetHeight(24)
@@ -528,6 +686,7 @@ clearBtn:SetScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 clearBtn:SetScript("OnLeave", GameTooltip_Hide)
+Skinnable(clearBtn)
 
 -- Confirmation area, shown in place of the Learn button.
 local confirmText = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -543,6 +702,8 @@ local noBtn = CreateFrame("Button", "TrainerAdvisorConfirmCancel", panel, "UIPan
 noBtn:SetHeight(24)
 noBtn:SetText(CANCEL or L["Cancel"])
 noBtn:SetScript("OnClick", function() ns.CancelConfirm() end)
+Skinnable(yesBtn, true)
+Skinnable(noBtn)
 
 -- Placement --------------------------------------------------------------
 
@@ -562,13 +723,189 @@ local function Place()
     end
 end
 
+-- Style ------------------------------------------------------------------
+
+local FLAT_BACKDROP = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 }
+local BLIZZ_BACKDROP = {
+    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+    tile = true, tileSize = 32, edgeSize = 24,
+    insets = { left = 6, right = 6, top = 6, bottom = 6 },
+}
+
+local function SetFrameLook(f, bg, edge)
+    if not f.SetBackdrop then return end
+    f:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
+    f:SetBackdropBorderColor(edge[1], edge[2], edge[3], edge[4])
+end
+
+function StyleRow(r, i, st)
+    if st.rowLine then
+        r.line:SetColorTexture(st.rowLine[1], st.rowLine[2], st.rowLine[3], st.rowLine[4])
+        r.line:Show()
+    else
+        r.line:Hide()
+    end
+    local bg = st.rowBg or (st.rowStripe and i % 2 == 1 and st.rowStripe)
+    if bg then
+        r.bg:SetColorTexture(bg[1], bg[2], bg[3], bg[4])
+        r.bg:Show()
+    else
+        r.bg:Hide()
+    end
+    local key = ns.GetStyle()
+    if st.blizzard then
+        SetFrameLook(r.pick, { 0, 0, 0, 0.8 }, { GOLD_LINE[1], GOLD_LINE[2], GOLD_LINE[3], 1 })
+    elseif key == "ellesmere" then
+        SetFrameLook(r.pick, { 0, 0, 0, 1 }, { 0.27, 0.27, 0.27, 1 })
+    elseif key == "modern" then
+        SetFrameLook(r.pick, { 0, 0, 0, 0.2 }, { 1, 1, 1, 0.5 })
+    else
+        SetFrameLook(r.pick, { 0, 0, 0, 0.5 }, { 1, 1, 1, 0.35 })
+    end
+end
+
+function StyleTag(tag, kind, st)
+    local col, text
+    if kind == "known" then
+        col, text = COLOR_KNOWN, COLOR_KNOWN
+    elseif kind == "train" then
+        col, text = st.train, st.trainText or st.train
+    else
+        col, text = st.skip, st.skipText or st.skip
+    end
+    tag.stripe:Hide()
+    local mode = st.tags
+    if mode == "solid" then
+        if kind == "known" then col, text = { 0.25, 0.25, 0.25 }, { 0.8, 0.8, 0.8 } end
+        SetFrameLook(tag, { col[1], col[2], col[3], 1 }, { col[1], col[2], col[3], 1 })
+    elseif mode == "stripe" then
+        SetFrameLook(tag, { 0, 0, 0, 1 }, { 0.2, 0.2, 0.2, 1 })
+        tag.stripe:SetColorTexture(col[1], col[2], col[3], 1)
+        tag.stripe:Show()
+    elseif mode == "gold" then
+        if kind == "known" then col, text = { 0.25, 0.22, 0.18 }, { 0.8, 0.8, 0.8 } end
+        SetFrameLook(tag, { col[1], col[2], col[3], 1 }, { GOLD_LINE[1], GOLD_LINE[2], GOLD_LINE[3], 1 })
+    else
+        SetFrameLook(tag, { col[1], col[2], col[3], 0.15 }, { col[1], col[2], col[3], 0.6 })
+    end
+    tag.text:SetTextColor(text[1], text[2], text[3])
+end
+
+local appliedBackdrop
+function ns.ApplyStyle()
+    local key, st = ns.GetStyle(), Style()
+    local accent = Accent(st)
+    local alpha = ns.GetBgAlpha()
+    local border = ns.ShowBorder()
+    local IN = st.inset
+
+    if panel.SetBackdrop then
+        local want = st.blizzard and "blizzard" or "flat"
+        if appliedBackdrop ~= want then
+            panel:SetBackdrop(st.blizzard and BLIZZ_BACKDROP or FLAT_BACKDROP)
+            appliedBackdrop = want
+        end
+        if st.blizzard then
+            SetFrameLook(panel, { 1, 1, 1, alpha }, { 1, 1, 1, border and 1 or 0 })
+        else
+            local e = st.edge
+            SetFrameLook(panel, { st.bg[1], st.bg[2], st.bg[3], alpha }, { e[1], e[2], e[3], border and e[4] or 0 })
+        end
+    end
+
+    header:ClearAllPoints()
+    header:SetPoint("TOPLEFT", IN, -IN)
+    header:SetPoint("TOPRIGHT", -IN, -IN)
+    header:SetHeight(st.headerH)
+    if st.header then
+        headerBg:SetColorTexture(st.header[1], st.header[2], st.header[3], st.header[4])
+        headerBg:Show()
+    else
+        headerBg:Hide()
+    end
+    if st.headerLine then
+        headerLine:SetColorTexture(st.headerLine[1], st.headerLine[2], st.headerLine[3], st.headerLine[4])
+        headerLine:Show()
+    else
+        headerLine:Hide()
+    end
+    accentBar:SetColorTexture(accent[1], accent[2], accent[3], 1)
+    accentBar:SetShown(st.accentBar and true or false)
+
+    title:SetFontObject(_G[st.titleFont] or GameFontNormal)
+    title:ClearAllPoints()
+    if st.center then
+        title:SetPoint("CENTER")
+    else
+        title:SetPoint("LEFT", st.accentBar and 18 or 10, 0)
+    end
+    title:SetText(st.upper and string.upper("Trainer Advisor") or "Trainer Advisor")
+    if key == "classic" or st.blizzard then
+        title:SetTextColor(1, 0.82, 0)
+    else
+        title:SetTextColor(1, 1, 1)
+    end
+    close:SetShown(st.buttons == "template")
+    closeFlat:SetShown(st.buttons == "flat")
+
+    if st.blizzard then
+        SetFrameLook(filterBtn, { 0.4, 0.05, 0.05, 1 }, { GOLD_LINE[1], GOLD_LINE[2], GOLD_LINE[3], 1 })
+        SetFrameLook(filterMenu, { 0.1, 0.08, 0.06, 0.97 }, { GOLD_LINE[1], GOLD_LINE[2], GOLD_LINE[3], 1 })
+    elseif key == "ellesmere" then
+        SetFrameLook(filterBtn, { 0, 0, 0, 1 }, { 0.2, 0.2, 0.2, 1 })
+        SetFrameLook(filterMenu, { 0.04, 0.04, 0.04, 0.97 }, { 0.2, 0.2, 0.2, 1 })
+    elseif key == "modern" then
+        SetFrameLook(filterBtn, { 1, 1, 1, 0.08 }, { 1, 1, 1, 0.12 })
+        SetFrameLook(filterMenu, { 0.1, 0.1, 0.12, 0.97 }, { 1, 1, 1, 0.12 })
+    else
+        SetFrameLook(filterBtn, { 1, 1, 1, 0.06 }, { 1, 1, 1, 0.25 })
+        SetFrameLook(filterMenu, { 0.06, 0.06, 0.07, 0.97 }, { 0, 0, 0, 1 })
+    end
+
+    local tc = (key == "classic" or st.blizzard) and { 1, 0.82, 0 } or accent
+    thumb.col = tc
+    thumb.tex:SetColorTexture(tc[1], tc[2], tc[3], 0.7)
+
+    for _, b in ipairs(skinned) do SkinButton(b, st, accent) end
+
+    if ns.grip then
+        ns.grip:ClearAllPoints()
+        ns.grip:SetPoint("BOTTOMRIGHT", -IN, IN)
+    end
+    return st, accent
+end
+
+-- Choose a style ("classic", "modern", "ellesmere" or "blizzard").
+function ns.SetStyle(key)
+    if not STYLES[key] then return end
+    TrainerAdvisorDB.style = key
+    if ns.Refresh then ns.Refresh() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
+end
+
+-- Look settings changed (opacity, border, class colour).
+function ns.SetLook(field, value)
+    TrainerAdvisorDB[field] = value
+    if ns.Refresh then ns.Refresh() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
+end
+
 -- Refresh ----------------------------------------------------------------
 
 function ns.Refresh()
     if not panel:IsShown() then return end
 
+    local st, accent = ns.ApplyStyle()
+    local IN = st.inset
+    local TOP = -(IN + st.headerH + 29)
+    local PX = 9 + IN
     local specKey, specName, isAuto = ns.GetSpec()
-    title:SetText("Trainer Advisor")
+    if st.accentSpec then
+        specText:SetTextColor(accent[1], accent[2], accent[3])
+    else
+        specText:SetTextColor(1, 1, 1)
+    end
     if specName then
         specText:SetText((L["Spec: |cffffffff%s|r%s"]):format(L[specName], isAuto and L[" (from your talents)"] or L[" (chosen by you)"]))
     else
@@ -611,16 +948,16 @@ function ns.Refresh()
     local scrolls = contentH > areaH
     local barRoom = scrolls and (SCROLLBAR_W + 4) or 0
     rowArea:ClearAllPoints()
-    rowArea:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -58)
-    rowArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10 - barRoom, -58)
+    rowArea:SetPoint("TOPLEFT", panel, "TOPLEFT", PX, TOP)
+    rowArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PX - barRoom, TOP)
     rowArea:SetHeight(math.max(areaH, 1))
-    rowContent:SetWidth(Width() - 20 - barRoom)
+    rowContent:SetWidth(Width() - 2 * PX - barRoom)
     rowContent:SetHeight(math.max(contentH, 1))
     local maxScroll = math.max(0, contentH - areaH)
     if (rowArea:GetVerticalScroll() or 0) > maxScroll then rowArea:SetVerticalScroll(maxScroll) end
     if scrolls then
         track:ClearAllPoints()
-        track:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -8, -58)
+        track:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PX + 2, TOP)
         track:SetHeight(areaH)
         track:Show()
         UpdateThumb()
@@ -666,23 +1003,18 @@ function ns.Refresh()
         r.pick.spell = s
         r.pick.check:SetShown(s.index ~= nil and ns.IsPicked(s))
 
-        local col = (s.decision == "train") and COLOR_TRAIN or COLOR_SKIP
-        if s.known then col = COLOR_KNOWN end
+        StyleRow(r, i, st)
         r.tag.spellName = (not s.known) and s.name or nil
         r.tag.rank = s.rank
         r.tag.reason = s.reason
         r.tag:SetEnabled(not s.known)
         r.tag.text:SetText(s.known and L["Known"] or (s.decision == "train" and L["Train"] or L["Skip"]))
-        r.tag.text:SetTextColor(col[1], col[2], col[3])
-        if r.tag.SetBackdrop then
-            r.tag:SetBackdropColor(col[1], col[2], col[3], 0.15)
-            r.tag:SetBackdropBorderColor(col[1], col[2], col[3], 0.6)
-        end
+        StyleTag(r.tag, s.known and "known" or s.decision, st)
         r:Show()
         ry = ry - ROW_H
     end
     for i = #display + 1, #rows do rows[i]:Hide() end
-    local y = -58 - (#display > 0 and areaH or 0)
+    local y = TOP - (#display > 0 and areaH or 0)
 
     emptyText:ClearAllPoints()
     moreText:ClearAllPoints()
@@ -696,9 +1028,9 @@ function ns.Refresh()
         else
             emptyText:SetText(L["Nothing new to learn right now."])
         end
-        emptyText:SetWidth(Width() - 24)
+        emptyText:SetWidth(Width() - 2 * PX - 4)
         emptyText:SetJustifyH("LEFT")
-        emptyText:SetPoint("TOPLEFT", 12, y - 6)
+        emptyText:SetPoint("TOPLEFT", PX + 2, y - 6)
         emptyText:Show()
         y = y - math.max(26, math.ceil(emptyText:GetStringHeight() or 14) + 12)
     else
@@ -706,7 +1038,7 @@ function ns.Refresh()
     end
     if contentH > areaH then -- (count below is what the filter shows)
         moreText:SetText((L["Scroll or drag the bar to see all %d spells."]):format(#display))
-        moreText:SetPoint("TOPLEFT", 12, y - 4)
+        moreText:SetPoint("TOPLEFT", PX + 2, y - 4)
         moreText:Show()
         y = y - 20
     else
@@ -715,8 +1047,8 @@ function ns.Refresh()
 
     local trainCost, skipCost, trainCount = ns.Totals(now)
     y = y - 8
-    costLabel:ClearAllPoints(); costLabel:SetPoint("TOPLEFT", 12, y)
-    costValue:ClearAllPoints(); costValue:SetPoint("TOPRIGHT", -12, y)
+    costLabel:ClearAllPoints(); costLabel:SetPoint("TOPLEFT", PX + 2, y)
+    costValue:ClearAllPoints(); costValue:SetPoint("TOPRIGHT", -PX - 2, y)
     costValue:SetText(ns.FormatMoney(trainCost))
     local money = GetMoney()
     if trainCost > money then
@@ -725,12 +1057,12 @@ function ns.Refresh()
         costValue:SetTextColor(1, 1, 1)
     end
     y = y - 16
-    saveLabel:ClearAllPoints(); saveLabel:SetPoint("TOPLEFT", 12, y)
-    saveValue:ClearAllPoints(); saveValue:SetPoint("TOPRIGHT", -12, y)
+    saveLabel:ClearAllPoints(); saveLabel:SetPoint("TOPLEFT", PX + 2, y)
+    saveValue:ClearAllPoints(); saveValue:SetPoint("TOPRIGHT", -PX - 2, y)
     saveValue:SetText(skipCost > 0 and ns.FormatMoney(skipCost) or L["Nothing to skip"])
     y = y - 16
-    goldLabel:ClearAllPoints(); goldLabel:SetPoint("TOPLEFT", 12, y)
-    goldValue:ClearAllPoints(); goldValue:SetPoint("TOPRIGHT", -12, y)
+    goldLabel:ClearAllPoints(); goldLabel:SetPoint("TOPLEFT", PX + 2, y)
+    goldValue:ClearAllPoints(); goldValue:SetPoint("TOPRIGHT", -PX - 2, y)
     goldValue:SetText(ns.FormatMoney(money))
     y = y - 16
 
@@ -739,8 +1071,8 @@ function ns.Refresh()
     for _, s in ipairs(picked) do pickCost = pickCost + s.cost end
     pickLabel:ClearAllPoints(); pickValue:ClearAllPoints()
     if #picked > 0 then
-        pickLabel:SetPoint("TOPLEFT", 12, y)
-        pickValue:SetPoint("TOPRIGHT", -12, y)
+        pickLabel:SetPoint("TOPLEFT", PX + 2, y)
+        pickValue:SetPoint("TOPRIGHT", -PX - 2, y)
         pickValue:SetText(ns.FormatMoney(pickCost))
         if pickCost > money then pickValue:SetTextColor(1, 0.3, 0.3) else pickValue:SetTextColor(1, 1, 1) end
         pickLabel:Show(); pickValue:Show()
@@ -753,7 +1085,7 @@ function ns.Refresh()
     if riding then
         local rtext, enough = ns.RidingText(riding)
         ridingLine.status = riding
-        ridingLine.text:SetWidth(Width() - 24)
+        ridingLine.text:SetWidth(Width() - 2 * PX - 4)
         ridingLine.text:SetText(rtext)
         if enough then
             ridingLine.text:SetTextColor(0.35, 0.85, 0.35)
@@ -763,8 +1095,8 @@ function ns.Refresh()
         local h = math.ceil(ridingLine.text:GetStringHeight() or 12)
         y = y - 4
         ridingLine:ClearAllPoints()
-        ridingLine:SetPoint("TOPLEFT", 12, y)
-        ridingLine:SetSize(Width() - 24, h)
+        ridingLine:SetPoint("TOPLEFT", PX + 2, y)
+        ridingLine:SetSize(Width() - 2 * PX - 4, h)
         ridingLine:Show()
         y = y - h - 2
     else
@@ -786,25 +1118,25 @@ function ns.Refresh()
             awayNote:SetText(L["Talk to your class trainer and this window fills in."])
         end
         awayNote:ClearAllPoints()
-        awayNote:SetPoint("TOPLEFT", 12, y)
-        awayNote:SetWidth(Width() - 24)
+        awayNote:SetPoint("TOPLEFT", PX + 2, y)
+        awayNote:SetWidth(Width() - 2 * PX - 4)
         awayNote:Show()
         y = y - math.ceil(awayNote:GetStringHeight() or 24) - 12
     elseif text then
         awayNote:Hide()
         learnBtn:Hide(); pickBtn:Hide(); clearBtn:Hide()
         confirmText:ClearAllPoints()
-        confirmText:SetPoint("TOPLEFT", 12, y)
-        confirmText:SetWidth(Width() - 24)
+        confirmText:SetPoint("TOPLEFT", PX + 2, y)
+        confirmText:SetWidth(Width() - 2 * PX - 4)
         confirmText:SetText(text)
         confirmText:Show()
         y = y - math.ceil(confirmText:GetStringHeight() or 28) - 10
         yesBtn:ClearAllPoints()
-        yesBtn:SetPoint("TOPLEFT", 10, y)
+        yesBtn:SetPoint("TOPLEFT", PX, y)
         yesBtn:SetPoint("TOPRIGHT", panel, "TOP", -3, y)
         noBtn:ClearAllPoints()
         noBtn:SetPoint("TOPLEFT", panel, "TOP", 3, y)
-        noBtn:SetPoint("TOPRIGHT", -10, y)
+        noBtn:SetPoint("TOPRIGHT", -PX, y)
         yesBtn:Show(); noBtn:Show()
         y = y - 34
     else
@@ -812,9 +1144,9 @@ function ns.Refresh()
         confirmText:Hide(); yesBtn:Hide(); noBtn:Hide()
         if #picked > 0 then
             clearBtn:ClearAllPoints()
-            clearBtn:SetPoint("TOPRIGHT", -10, y)
+            clearBtn:SetPoint("TOPRIGHT", -PX, y)
             pickBtn:ClearAllPoints()
-            pickBtn:SetPoint("TOPLEFT", 10, y)
+            pickBtn:SetPoint("TOPLEFT", PX, y)
             pickBtn:SetPoint("TOPRIGHT", clearBtn, "TOPLEFT", -6, 0)
             pickBtn:SetText(ns.TA.learning and L["Learning..."] or (L["Learn picked (%d)"]):format(#picked))
             pickBtn:SetEnabled(not ns.TA.learning)
@@ -825,8 +1157,8 @@ function ns.Refresh()
             pickBtn:Hide(); clearBtn:Hide()
         end
         learnBtn:ClearAllPoints()
-        learnBtn:SetPoint("TOPLEFT", 10, y)
-        learnBtn:SetPoint("TOPRIGHT", -10, y)
+        learnBtn:SetPoint("TOPLEFT", PX, y)
+        learnBtn:SetPoint("TOPRIGHT", -PX, y)
         if ns.TA.learning then
             learnBtn:SetText(L["Learning..."])
         elseif trainCount > 0 then
@@ -840,7 +1172,7 @@ function ns.Refresh()
     end
 
     panel:SetWidth(Width())
-    panel:SetHeight(-y + 4)
+    panel:SetHeight(-y + 3 + IN)
     lockBtn.text:SetText(Locked() and "|cffff7f7fLocked|r" or "|cff9d9d9dUnlocked|r")
     if Locked() then ns.grip:Hide() else ns.grip:Show() end
 end

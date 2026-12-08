@@ -16,6 +16,7 @@ def keys():
     # Names looked up indirectly: size presets, spec names, "Follow my talents"
     ui = open("UI.lua", encoding="utf-8").read()
     for m in re.finditer(r'\{ name = "([^"]+)", width', ui): add(m.group(1))
+    for m in re.finditer(r'name = "([^"]+)", (?:bg|alpha) =', ui): add(m.group(1))
     add("Follow my talents")
     data = open("Data.lua", encoding="utf-8").read()
     for m in re.finditer(r'\{ key = "[^"]+", name = "([^"]+)" \}', data): add(m.group(1))

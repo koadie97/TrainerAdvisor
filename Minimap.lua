@@ -203,6 +203,13 @@ function ns.BuildMenu()
         text = Check(c.showRiding ~= false) .. L["Show what riding costs and how much to save"],
         action = function() c.showRiding = not (c.showRiding ~= false) end,
     }
+    list[#list + 1] = { header = L["Style"] }
+    for _, key in ipairs(ns.STYLE_ORDER or {}) do
+        list[#list + 1] = {
+            text = Check(ns.GetStyle() == key) .. L[ns.STYLES[key].name],
+            action = function() ns.SetStyle(key) end,
+        }
+    end
     list[#list + 1] = { header = L["Panel size"] }
     local current = ns.CurrentPreset and ns.CurrentPreset()
     for _, p in ipairs(ns.SIZE_PRESETS or {}) do
@@ -218,7 +225,7 @@ function ns.BuildMenu()
         }
     end
     if specs then
-        list[#list + 1] = { header = L["Which list to use"] }
+        list[#list + 1] = { header = L["Spec"] }
         list[#list + 1] = {
             text = Check(not c.specOverride) .. L["Follow my talents"],
             action = function() c.specOverride = nil end,
