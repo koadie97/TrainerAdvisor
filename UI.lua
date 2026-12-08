@@ -485,6 +485,13 @@ ridingLine:SetScript("OnEnter", function(self)
     else
         GameTooltip:AddLine(L["Usual price. Honored with your home faction takes 10% off; visit your riding instructor and I'll use their price."], 1, 1, 1, true)
     end
+    if r.short > 0 then
+        if ns.IncomeRates() then
+            GameTooltip:AddLine(L["The time is a guess from the gold you've earned (not spent) over the last two weeks, per hour played and per day."], 0.8, 0.8, 0.8, true)
+        else
+            GameTooltip:AddLine(L["Play for about half an hour and I'll guess how long it will take to save up."], 0.8, 0.8, 0.8, true)
+        end
+    end
     GameTooltip:AddLine(L["Type /ta riding off to hide this line."], 0.7, 0.7, 0.7, true)
     GameTooltip:Show()
 end)

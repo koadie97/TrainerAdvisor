@@ -2,6 +2,11 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.16.0 (2026-12-08)
+- The riding line now guesses how long it will take to save up, in hours of play and as a date, e.g. "That's about 6h of play, around Dec 15."
+- The guess comes from the gold you earn (spending isn't counted) and how long you play, over the last two weeks. It appears after about half an hour of play with the new version.
+- Needs only /reload.
+
 ## v0.15.2 (2026-12-08)
 - Fix: the saved trainer list only held the spells you can learn now, so **Already known** and **Needs a higher level** stayed empty. Forever's trainer filter needs a true/false value, which the addon now sends.
 - If the trainer ever gives only the spells you can learn now, the higher-level and known spells from your last saved list are kept instead of lost.

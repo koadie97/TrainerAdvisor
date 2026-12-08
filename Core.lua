@@ -1006,9 +1006,97 @@ function ns.RidingText(r)
         head = (L["Riding at level %d: %s."]):format(r.level, ns.FormatMoney(r.cost))
     end
     if r.short > 0 then
-        return head .. " " .. (L["You have %s, save %s more."]):format(ns.FormatMoney(r.money), ns.FormatMoney(r.short)), false
+        local text = head .. " " .. (L["You have %s, save %s more."]):format(ns.FormatMoney(r.money), ns.FormatMoney(r.short))
+        local eta = ns.EstimateText(r.short)
+        if eta then text = text .. " " .. (L["That's %s."]):format(eta) end
+        return text, false
     end
     return head .. " " .. L["You have enough."], true
+end
+
+-- Gold income --------------------------------------------------------------
+-- Counts the gold you earn (only money coming in, not spending) and how
+-- long you play, per day, for the last two weeks. Used to guess how long
+-- it will take to afford riding.
+
+local INCOME_DAYS = 14
+local lastMoney
+
+local function Today() return date("%Y-%m-%d") end
+
+local function IncomeDay()
+    local inc = TrainerAdvisorCharDB.income
+    local key = Today()
+    inc.days[key] = inc.days[key] or { earned = 0, played = 0 }
+    return inc.days[key]
+end
+
+local function PruneIncome()
+    local cutoff = date("%Y-%m-%d", time() - INCOME_DAYS * 86400)
+    for key in pairs(TrainerAdvisorCharDB.income.days) do
+        if key <= cutoff then TrainerAdvisorCharDB.income.days[key] = nil end
+    end
+end
+
+function ns.StartIncomeTracking()
+    local c = TrainerAdvisorCharDB
+    c.income = c.income or {}
+    c.income.days = c.income.days or {}
+    PruneIncome()
+    lastMoney = GetMoney()
+    if TA.incomeTicker then return end
+    TA.incomeTicker = C_Timer.NewTicker(60, function()
+        local d = IncomeDay()
+        d.played = d.played + 60
+    end)
+end
+
+function ns.NoteMoney()
+    if not (TrainerAdvisorCharDB and TrainerAdvisorCharDB.income) then return end
+    local now = GetMoney()
+    if lastMoney and now > lastMoney then
+        local d = IncomeDay()
+        d.earned = d.earned + (now - lastMoney)
+    end
+    lastMoney = now
+end
+
+-- Earnings per hour played and per day, from the last two weeks.
+-- Returns nil until there's at least half an hour of play to go on.
+function ns.IncomeRates()
+    local inc = TrainerAdvisorCharDB and TrainerAdvisorCharDB.income
+    if not (inc and inc.days) then return nil end
+    local earned, played, first = 0, 0, nil
+    for key, d in pairs(inc.days) do
+        earned = earned + (d.earned or 0)
+        played = played + (d.played or 0)
+        if not first or key < first then first = key end
+    end
+    if played < 1800 or earned <= 0 then return nil end
+    local y, m, dd = first:match("(%d+)-(%d+)-(%d+)")
+    local start = time({ year = tonumber(y), month = tonumber(m), day = tonumber(dd), hour = 0 })
+    local days = math.max(1, math.floor((time() - start) / 86400) + 1)
+    return earned / (played / 3600), earned / days
+end
+
+-- "about 6h of play, around Dec 15", or nil if there's no estimate yet.
+function ns.EstimateText(short)
+    if not short or short <= 0 then return nil end
+    local perHour, perDay = ns.IncomeRates()
+    if not perHour then return nil end
+    local hours = short / perHour
+    local h
+    if hours < 1 then
+        h = L["under 1h of play"]
+    elseif hours >= 200 then
+        h = L["200+ hours of play"]
+    else
+        h = (L["about %dh of play"]):format(math.floor(hours + 0.5))
+    end
+    local days = short / perDay
+    if days > 365 then return h end
+    local when = date("%b %d", time() + math.ceil(days) * 86400)
+    return (L["%s, around %s"]):format(h, when)
 end
 
 -- Events -----------------------------------------------------------------
@@ -1020,6 +1108,7 @@ TA:RegisterEvent("TRAINER_UPDATE")
 TA:RegisterEvent("PLAYER_MONEY")
 TA:RegisterEvent("PLAYER_REGEN_DISABLED")
 TA:RegisterEvent("PLAYER_LEVEL_UP")
+TA:RegisterEvent("PLAYER_ENTERING_WORLD")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
 
@@ -1068,7 +1157,10 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         elseif ns.Refresh then
             ns.Refresh()
         end
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        ns.StartIncomeTracking()
     elseif event == "PLAYER_MONEY" then
+        ns.NoteMoney()
         if not self.learning and ns.Refresh then ns.Refresh() end
     elseif event == "PLAYER_REGEN_DISABLED" then
         if self.learning then FinishLearning(L["Stopped because you entered combat."]) end
