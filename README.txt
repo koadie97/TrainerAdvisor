@@ -1,4 +1,4 @@
-TRAINER ADVISOR  v0.15.1  (WoW Forever)
+TRAINER ADVISOR  v0.15.2  (WoW Forever)
 ========================================
 
 Shows a panel next to your class trainer that marks each spell Train or Skip,

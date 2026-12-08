@@ -339,7 +339,7 @@ local function EnsureAvailableShown()
     if GetTrainerServiceTypeFilter and SetTrainerServiceTypeFilter then
         local ok, shown = pcall(GetTrainerServiceTypeFilter, "available")
         if ok and shown ~= true and shown ~= 1 then
-            SetTrainerServiceTypeFilter("available", 1)
+            pcall(SetTrainerServiceTypeFilter, "available", true)
         end
     end
 end
@@ -650,7 +650,23 @@ local function CountKnown(list)
     return k
 end
 
+-- If the trainer only gave us what you can learn now, keep the higher-level
+-- and known spells from the last saved list rather than losing them.
+local function KeepOldExtras(found)
+    local old = TrainerAdvisorCharDB.snapshot
+    if not (old and old.spells) then return end
+    local level = UnitLevel("player") or 0
+    for _, e in pairs(found) do
+        if e.known or e.level > level then return end  -- the trainer gave us extras
+    end
+    for _, e in ipairs(old.spells) do
+        local key = e.name .. "#" .. (e.rank or 1)
+        if not found[key] and (e.known or (e.level or 0) > level) then found[key] = e end
+    end
+end
+
 local function StoreSnapshot(found)
+    KeepOldExtras(found)
     local spells = {}
     for _, s in pairs(found) do spells[#spells + 1] = s end
     table.sort(spells, function(a, b)
@@ -674,8 +690,10 @@ local function WithAllShown(read)
         for _, kind in ipairs({ "unavailable", "used" }) do
             if not FilterShown(kind) then
                 TA.ignoreUpdatesUntil = GetTime() + 0.6
-                pcall(SetTrainerServiceTypeFilter, kind, 1)
-                flipped[#flipped + 1] = kind
+                -- Forever wants true/false here; a number is refused.
+                local okS = pcall(SetTrainerServiceTypeFilter, kind, true)
+                if not okS then okS = pcall(SetTrainerServiceTypeFilter, kind, 1) end
+                if okS then flipped[#flipped + 1] = kind end
             end
         end
     end
@@ -685,7 +703,9 @@ end
 local function Restore(flipped)
     for _, kind in ipairs(flipped) do
         TA.ignoreUpdatesUntil = GetTime() + 0.6
-        pcall(SetTrainerServiceTypeFilter, kind, 0)
+        if not pcall(SetTrainerServiceTypeFilter, kind, false) then
+            pcall(SetTrainerServiceTypeFilter, kind, 0)
+        end
     end
 end
 

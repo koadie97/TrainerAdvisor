@@ -2,6 +2,11 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.15.2 (2026-12-08)
+- Fix: the saved trainer list only held the spells you can learn now, so **Already known** and **Needs a higher level** stayed empty. Forever's trainer filter needs a true/false value, which the addon now sends.
+- If the trainer ever gives only the spells you can learn now, the higher-level and known spells from your last saved list are kept instead of lost.
+- Needs only /reload. Talk to your class trainer once afterwards.
+
 ## v0.15.1 (2026-12-08)
 - Fix: **Already known** showed nothing. The saved trainer list now reliably includes the spells you know (it reads the trainer again a moment later if the game is slow to update the list).
 - Fix: missing spell pictures (question marks) for spells you haven't learned yet, in the `/ta` window and under Needs a higher level. Icons now come from each spell's game ID.
