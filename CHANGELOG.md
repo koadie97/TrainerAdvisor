@@ -2,6 +2,10 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.18.3 (2026-12-09)
+- The **Riding** page in the settings window is now called **Mounts**, so it isn't mistaken for raiding.
+- Needs only /reload.
+
 ## v0.18.2 (2026-12-09)
 - Fix: v0.18.1 stopped the addon loading on WoW Forever (error "Attempt to register unknown event LEARNED_SPELL_IN_TAB"). The panel and /ta work again.
 - Needs only /reload.

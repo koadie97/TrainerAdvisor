@@ -10,7 +10,7 @@ local L = ns.L
 -- Written into the code too, because the game only re-reads the .toc
 -- (where the version also lives) on a full restart, not on /reload.
 -- This way /ta version always shows the code that is actually running.
-ns.CODE_VERSION = "0.18.2"
+ns.CODE_VERSION = "0.18.3"
 function ns.Version()
     return ns.CODE_VERSION
 end
@@ -159,7 +159,7 @@ local NAV = {
     { "look", L["Look"] },
     { "size", L["Panel size"] },
     { "spec", L["Spec"] },
-    { "riding", L["Riding"] },
+    { "riding", L["Mounts"] },
     { "reset", L["Reset"] },
 }
 for i, n in ipairs(NAV) do NavButton(n[1], n[2], -82 - (i - 1) * 32) end
@@ -516,8 +516,8 @@ local function BuildPages()
 
     -- Riding
     p = Page("riding")
-    Heading(p, L["Riding"])
-    Check(p, L["Show what riding costs and how much to save"],
+    Heading(p, L["Mounts"])
+    Check(p, L["Show what your mount riding skill costs and how much to save"],
         function() return c.showRiding ~= false end,
         function(on) c.showRiding = on end)
     Note(p, L["Shows your next riding skill on the panel: what it costs, how much more gold you need, and a guess of how long saving up will take. The guess shows after about half an hour of play."], 28)
