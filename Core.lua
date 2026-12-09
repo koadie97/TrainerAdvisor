@@ -1174,8 +1174,11 @@ TA:RegisterEvent("TRAINER_UPDATE")
 TA:RegisterEvent("PLAYER_MONEY")
 TA:RegisterEvent("PLAYER_REGEN_DISABLED")
 TA:RegisterEvent("PLAYER_LEVEL_UP")
-TA:RegisterEvent("LEARNED_SPELL_IN_TAB")
-TA:RegisterEvent("SPELLS_CHANGED")
+-- Spell-learned events differ between game versions; an unknown name is an
+-- error, so each is tried safely.
+for _, ev in ipairs({ "SPELLS_CHANGED", "LEARNED_SPELL_IN_SKILL_LINE", "LEARNED_SPELL_IN_TAB" }) do
+    pcall(TA.RegisterEvent, TA, ev)
+end
 TA:RegisterEvent("PLAYER_ENTERING_WORLD")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
@@ -1225,7 +1228,7 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         elseif ns.Refresh then
             ns.Refresh()
         end
-    elseif event == "LEARNED_SPELL_IN_TAB" or event == "SPELLS_CHANGED" then
+    elseif event == "SPELLS_CHANGED" or event == "LEARNED_SPELL_IN_SKILL_LINE" or event == "LEARNED_SPELL_IN_TAB" then
         -- Away from the trainer, drop spells you've just learned from the list.
         if not self.trainerOpen and ns.Refresh and ns.IsShown and ns.IsShown() then ns.Refresh() end
     elseif event == "PLAYER_ENTERING_WORLD" then

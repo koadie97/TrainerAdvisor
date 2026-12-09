@@ -2,6 +2,10 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.18.2 (2026-12-09)
+- Fix: v0.18.1 stopped the addon loading on WoW Forever (error "Attempt to register unknown event LEARNED_SPELL_IN_TAB"). The panel and /ta work again.
+- Needs only /reload.
+
 ## v0.18.1 (2026-12-09)
 - Fix: away from the trainer, spells you've learned since your last visit no longer show as waiting. They move to **Already known**, and the cost and level-up line leave them out too.
 - The **Filter** menu now opens beside the panel, on the right, so it doesn't cover the spell list.
