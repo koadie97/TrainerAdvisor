@@ -331,7 +331,9 @@ filterBtn:SetScript("OnClick", function(self)
     GameTooltip:Hide()
     RefreshFilterMenu()
     filterMenu:ClearAllPoints()
-    filterMenu:SetPoint("TOPRIGHT", self, "BOTTOMRIGHT", 0, -2)
+    -- Opens beside the panel, on the right, so it doesn't cover the spells.
+    filterMenu:SetPoint("TOP", self, "TOP", 0, 0)
+    filterMenu:SetPoint("LEFT", panel, "RIGHT", 4, 0)
     filterMenu:Show()
 end)
 

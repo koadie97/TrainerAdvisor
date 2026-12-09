@@ -33,7 +33,7 @@ Use this link rather than GitHub's green "Code > Download ZIP" button. That butt
 - Drag the panel's title to move it.
 - **Away from the trainer**, type `/ta` or click the **minimap button** (a book icon) to open the same window anywhere. It lists what your trainer has waiting for you, with Train/Skip tags and costs, plus the spells coming at higher levels (greyed out, with the level they need). It uses the list saved at your last class trainer visit, so visit once first. Buying only works at the trainer.
 - Click **Filter** at the top of the panel to choose what's listed, like Blizzard's trainer: spells available now, spells that need a higher level, and spells you already know.
-- **Riding:** from level 30 the panel shows what riding costs at level 40 (and at 60 later), your gold, how much more to save, and roughly how many hours of play (and which day) that will take. Visit your riding instructor once and it uses their exact price. Turn it off with `/ta riding off`.
+- **Riding:** from level 1 the panel shows what riding costs at level 40 (and at 60 later), your gold, how much more to save, and roughly how many hours of play (and which day) that will take. Visit your riding instructor once and it uses their exact price. Turn it off with `/ta riding off`.
 - **Styles:** pick how the panel looks: Classic, Modern, Ellesmere or Blizzard. Set it, plus background opacity, border and class-colour accents, under Look in the settings window (`/ta options`).
 - **Right-click** the minimap button for settings: turn the panel on or off, choose a spec's list, undo flipped tags, or move the panel back. Drag it to move it around the minimap.
 

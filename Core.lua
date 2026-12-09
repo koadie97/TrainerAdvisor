@@ -756,6 +756,53 @@ function ns.HasSnapshot()
     return snap and snap.spells and true or false
 end
 
+-- What your spellbook knows right now: [spell name] = highest rank known
+-- (0 for spells without ranks). Used so spells you learned since your last
+-- trainer visit stop showing as waiting.
+local function ReadSpellbook()
+    local book = {}
+    local function add(name, sub)
+        if type(name) ~= "string" then return end
+        local rank = tonumber(type(sub) == "string" and sub:match("(%d+)") or nil) or 0
+        if not book[name] or rank > book[name] then book[name] = rank end
+    end
+    local SB = C_SpellBook
+    if SB and SB.GetNumSpellBookSkillLines and SB.GetSpellBookSkillLineInfo and SB.GetSpellBookItemName then
+        local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+        local okN, lines = pcall(SB.GetNumSpellBookSkillLines)
+        for i = 1, (okN and lines or 0) do
+            local okI, info = pcall(SB.GetSpellBookSkillLineInfo, i)
+            if okI and type(info) == "table" then
+                local first = (info.itemIndexOffset or 0) + 1
+                for idx = first, first + (info.numSpellBookItems or 0) - 1 do
+                    local ok, name, sub = pcall(SB.GetSpellBookItemName, idx, bank)
+                    if ok then add(name, sub) end
+                end
+            end
+        end
+    elseif GetNumSpellTabs and GetSpellTabInfo and GetSpellBookItemName then
+        local okN, tabs = pcall(GetNumSpellTabs)
+        for i = 1, (okN and tabs or 0) do
+            local okI, _, _, offset, num = pcall(GetSpellTabInfo, i)
+            if okI and offset and num then
+                for idx = offset + 1, offset + num do
+                    local ok, name, sub = pcall(GetSpellBookItemName, idx, BOOKTYPE_SPELL or "spell")
+                    if ok then add(name, sub) end
+                end
+            end
+        end
+    end
+    return book
+end
+
+-- True if the spellbook already has this spell at this rank (or higher).
+local function KnownNow(book, s)
+    local have = book[s.name]
+    if have == nil then return false end
+    if not s.hasRank then return true end
+    return have >= (s.rank or 1)
+end
+
 -- The saved Train spells you're high enough for, plus their total cost.
 -- Also returns the next level that unlocks more Train spells, and how many.
 function ns.Waiting(level)
@@ -764,8 +811,9 @@ function ns.Waiting(level)
     local waiting, cost = {}, 0
     local nextLevel, nextCount = nil, 0
     if not (snap and snap.spells) then return waiting, cost end
+    local book = ReadSpellbook()
     for _, s in ipairs(snap.spells) do
-        if not s.known and ns.Decide(s.name, s.rank) == "train" then
+        if not s.known and not KnownNow(book, s) and ns.Decide(s.name, s.rank) == "train" then
             if s.level <= level then
                 waiting[#waiting + 1] = s
                 cost = cost + s.cost
@@ -870,6 +918,7 @@ function ns.AwayGroups(level)
     local snap = TrainerAdvisorCharDB and TrainerAdvisorCharDB.snapshot
     local readyTrain, readySkip, later, known = {}, {}, {}, {}
     if not (snap and snap.spells) then return readyTrain, readySkip, later, known end
+    local book = ReadSpellbook()
     for _, s in ipairs(snap.spells) do
         local decision, reason = ns.Decide(s.name, s.rank)
         local e = {
@@ -877,7 +926,7 @@ function ns.AwayGroups(level)
             level = s.level or 0, icon = IconFor(s), decision = decision, reason = reason,
         }
         e.ready = e.level <= level
-        if s.known then
+        if s.known or KnownNow(book, s) then
             e.known, e.ready = true, nil
             known[#known + 1] = e
         elseif not e.ready then
@@ -910,7 +959,6 @@ local RIDING = {
     { key = "apprentice", name = "Apprentice Riding", level = 40, cost = 100 * 10000, id = 33388 },
     { key = "journeyman", name = "Journeyman Riding", level = 60, cost = 1000 * 10000, id = 33391 },
 }
-local RIDING_HEADS_UP = 10  -- start showing the line this many levels early
 
 -- Asks the game whether you know a riding spell. On English clients the
 -- spell ID is only trusted if the game agrees it is that spell.
@@ -982,7 +1030,6 @@ function ns.RidingStatus()
     local level = UnitLevel("player") or 1
     for i, tier in ipairs(RIDING) do
         if not RidingKnown(i) then
-            if level < tier.level - RIDING_HEADS_UP then return nil end
             local rec = c.riding[tier.key]
             local cost = (rec and rec.cost) or tier.cost
             local money = GetMoney()
@@ -1127,6 +1174,8 @@ TA:RegisterEvent("TRAINER_UPDATE")
 TA:RegisterEvent("PLAYER_MONEY")
 TA:RegisterEvent("PLAYER_REGEN_DISABLED")
 TA:RegisterEvent("PLAYER_LEVEL_UP")
+TA:RegisterEvent("LEARNED_SPELL_IN_TAB")
+TA:RegisterEvent("SPELLS_CHANGED")
 TA:RegisterEvent("PLAYER_ENTERING_WORLD")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 TA:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
@@ -1176,6 +1225,9 @@ TA:SetScript("OnEvent", function(self, event, arg1)
         elseif ns.Refresh then
             ns.Refresh()
         end
+    elseif event == "LEARNED_SPELL_IN_TAB" or event == "SPELLS_CHANGED" then
+        -- Away from the trainer, drop spells you've just learned from the list.
+        if not self.trainerOpen and ns.Refresh and ns.IsShown and ns.IsShown() then ns.Refresh() end
     elseif event == "PLAYER_ENTERING_WORLD" then
         ns.StartIncomeTracking()
     elseif event == "PLAYER_MONEY" then
