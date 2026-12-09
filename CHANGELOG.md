@@ -2,6 +2,10 @@
 
 All notable changes to Trainer Advisor. Newest first.
 
+## v0.18.4 (2026-12-09)
+- The **About** page in the settings window now lists every chat command, the same list as on GitHub.
+- Needs only /reload.
+
 ## v0.18.3 (2026-12-09)
 - The **Riding** page in the settings window is now called **Mounts**, so it isn't mistaken for raiding.
 - Needs only /reload.

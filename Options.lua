@@ -10,7 +10,7 @@ local L = ns.L
 -- Written into the code too, because the game only re-reads the .toc
 -- (where the version also lives) on a full restart, not on /reload.
 -- This way /ta version always shows the code that is actually running.
-ns.CODE_VERSION = "0.18.3"
+ns.CODE_VERSION = "0.18.4"
 function ns.Version()
     return ns.CODE_VERSION
 end
@@ -570,7 +570,38 @@ local function BuildPages()
     OnRefresh(function() about:SetText(L["Version %s"]:format(ns.Version())) end)
     Note(p, L["Marks each class trainer spell as Train or Skip for your spec, using Method.gg's leveling picks."])
     Heading(p, L["Chat commands"])
-    Note(p, L["/ta  open the spell window\n/ta next  what's waiting at your trainer\n/ta options  this window\n/ta help  every command"])
+    -- Same list as the README on GitHub.
+    local cmds = {
+        { "/ta", L["Open or close the spell window, anywhere"] },
+        { "/ta help", L["Show the list of commands"] },
+        { "/ta spec <name>", L["Use one spec's list (/ta shows your class's spec names)"] },
+        { "/ta spec auto", L["Follow your talents again"] },
+        { "/ta next", L["Show the spells waiting at your trainer"] },
+        { "/ta next off, /ta next on", L["Stop or bring back the level-up chat line"] },
+        { "/ta riding off, /ta riding on", L["Hide or show the mount riding savings line"] },
+        { "/ta reset", L["Undo every tag you flipped"] },
+        { "/ta attach", L["Move the panel back next to the trainer"] },
+        { "/ta off, /ta on", L["Hide or show the panel"] },
+        { "/ta minimap", L["Show or hide the minimap button"] },
+        { "/ta lock, /ta unlock", L["Stop or allow moving and resizing the panel"] },
+        { "/ta size", L["Put the panel back to its normal size"] },
+        { "/ta options", L["Open this settings window"] },
+        { "/ta version", L["Show which version you have"] },
+    }
+    for _, c in ipairs(cmds) do
+        local cmd = p:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+        cmd:SetPoint("TOPLEFT", 0, p.y)
+        cmd:SetWidth(180)
+        cmd:SetJustifyH("LEFT")
+        cmd:SetText(c[1])
+        local desc = p:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        desc:SetPoint("TOPLEFT", 190, p.y)
+        desc:SetWidth(CONTENT_W - 190)
+        desc:SetJustifyH("LEFT")
+        desc:SetTextColor(DIM[1], DIM[2], DIM[3])
+        desc:SetText(c[2])
+        p.y = p.y - math.max(16, math.ceil(math.max(cmd:GetStringHeight() or 12, desc:GetStringHeight() or 12)) + 4)
+    end
 end
 
 -- Credits list -------------------------------------------------------------
