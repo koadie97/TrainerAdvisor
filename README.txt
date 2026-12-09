@@ -41,7 +41,7 @@ USE
   saved at your last class trainer visit. Buying only works at the trainer.
 - Click Filter at the top of the panel to choose what's listed: available
   now, needs a higher level, already known.
-- From level 30 the panel shows what riding costs and how much more gold
+- From level 1 the panel shows what riding costs and how much more gold
   to save. /ta riding off hides it.
 - Right-click the minimap button for settings: turn the panel on or off,
   choose a spec's list, undo flipped tags, or move the panel back.
