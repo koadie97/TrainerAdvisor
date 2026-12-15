@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit settings for Trainer Advisor.
+reviews:
+  # Don't post a "Review skipped" note when a push only changes files
+  # CodeRabbit can't read, such as download/TrainerAdvisor.zip.
+  review_status: false
+  finishing_touches:
+    # The addon is WoW Lua with no test suite, so generated tests can't run.
+    unit_tests:
+      enabled: false
