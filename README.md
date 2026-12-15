@@ -65,8 +65,8 @@ Each spec also keeps its own talent spells on Train at every rank, such as Moonk
 Only Hunter and Paladin have been tested in game so far, so reports from other classes help a lot. Each link opens a short form (you need a free GitHub account):
 
 - **[Report a wrong Train or Skip tag](https://github.com/koadie97/TrainerAdvisor/issues/new?template=wrong-tag.yml)**: class, spec, level, the spell and rank, and which tag you expected.
-- **[Suggest a feature](https://github.com/koadie97/TrainerAdvisor/issues/new?template=feature.yml)**
-- **[Help translate](https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml)**
+- **[Suggest a feature](https://github.com/koadie97/TrainerAdvisor/issues/new?template=x1-feature.yml)**
+- **[Help translate](https://github.com/koadie97/TrainerAdvisor/issues/new?template=x2-translate.yml)**
 
 No GitHub account? Leave a comment on the CurseForge page instead.
 
@@ -82,6 +82,6 @@ Help out with a report, an idea or a translation and you'll be listed here and o
 
 ## Languages
 
-The addon's text is English for now, and ready for translations. Every text it shows is listed in [Locales/enUS.lua](Locales/enUS.lua); the [translate form](https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml) explains how to send one in.
+The addon's text is English for now, and ready for translations. Every text it shows is listed in [Locales/enUS.lua](Locales/enUS.lua); the [translate form](https://github.com/koadie97/TrainerAdvisor/issues/new?template=x2-translate.yml) explains how to send one in.
 
 **Non-English game clients:** Train and Skip picks work in every language, because spells are matched by their game ID. If a spell shows the wrong tag in your language, please [report it](https://github.com/koadie97/TrainerAdvisor/issues/new?template=wrong-tag.yml) and mention your game language.

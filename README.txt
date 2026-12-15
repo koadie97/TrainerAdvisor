@@ -96,8 +96,8 @@ HELP MAKE IT BETTER
 Only Hunter and Paladin have been tested in game so far, so reports
 from other classes help a lot. Short forms on GitHub:
   Wrong Train/Skip tag:  https://github.com/koadie97/TrainerAdvisor/issues/new?template=wrong-tag.yml
-  Suggest a feature:     https://github.com/koadie97/TrainerAdvisor/issues/new?template=feature.yml
-  Help translate:        https://github.com/koadie97/TrainerAdvisor/issues/new?template=translate.yml
+  Suggest a feature:     https://github.com/koadie97/TrainerAdvisor/issues/new?template=x1-feature.yml
+  Help translate:        https://github.com/koadie97/TrainerAdvisor/issues/new?template=x2-translate.yml
 Or leave a comment on CurseForge. For a wrong tag, give your class,
 spec, level, the spell and rank, and which tag you expected.
 
